@@ -1,0 +1,3996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BF NIF Calculator v11</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap');
+
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #112240;
+    --navy-light: #1a3460;
+    --red: #c8102e;
+    --red-dark: #9b0c22;
+    --gold: #f0b429;
+    --green: #2ecc71;
+    --white: #f5f7fa;
+    --grey: #8899aa;
+    --grey-light: #c5d0db;
+    --border: rgba(255,255,255,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy-mid);
+    border-bottom: 3px solid var(--red);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-badge {
+    background: var(--red);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.08em;
+  }
+  .header-note {
+    font-size: 12px;
+    color: var(--grey);
+    font-weight: 300;
+  }
+
+  /* ── LAYOUT ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ── PANELS ── */
+  .panel {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .panel-header {
+    background: var(--navy-light);
+    padding: 14px 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-header .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+  }
+  .panel-body { padding: 20px; }
+
+  .competition-heading {
+    margin: 0 0 10px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .competition-heading-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .competition-heading-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 2px;
+    letter-spacing: 0.01em;
+  }
+  .competition-heading-sub {
+    font-size: 12px;
+    color: var(--grey-light);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .competition-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+
+  /* ── FORM CONTROLS ── */
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--grey);
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+  label:first-child { margin-top: 0; }
+
+  select, textarea, input[type="text"] {
+    width: 100%;
+    background: var(--navy);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 5px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  select:focus, textarea:focus, input[type="text"]:focus {
+    border-color: var(--red);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238899aa'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 220px;
+    line-height: 1.6;
+    font-size: 13px;
+  }
+
+  .inline-row {
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .inline-row > * { flex:1; }
+  .check-row {
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    margin-top:10px;
+    color: var(--grey-light);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .check-row input {
+    width:auto;
+    margin-top:2px;
+    accent-color: var(--red);
+  }
+
+  .hint {
+    font-size: 11px;
+    color: var(--grey);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--red);
+    color: white;
+    width: 100%;
+    justify-content: center;
+    margin-top: 20px;
+    font-size: 15px;
+    padding: 12px;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--red-dark); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    background: transparent;
+    color: var(--grey-light);
+    border: 1px solid rgba(255,255,255,0.15);
+    font-size: 12px;
+    padding: 6px 14px;
+  }
+  .btn-secondary:hover { border-color: var(--grey-light); color: white; }
+
+  /* ── STATUS / LOADING ── */
+  #status {
+    margin-top: 12px;
+    min-height: 0;
+    display: none;
+  }
+  #status.active {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: rgba(229, 9, 20, 0.12);
+    border: 1px solid rgba(229, 9, 20, 0.35);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px rgba(229, 9, 20, 0.08), 0 8px 20px rgba(0,0,0,0.15);
+    animation: statusPulse 1.2s ease-in-out infinite;
+  }
+  #status.active strong { color: #fff; }
+  @keyframes statusPulse {
+    0% { box-shadow: 0 0 0 0 rgba(229,9,20,0.18), 0 8px 20px rgba(0,0,0,0.15); }
+    70% { box-shadow: 0 0 0 8px rgba(229,9,20,0), 0 8px 20px rgba(0,0,0,0.15); }
+    100% { box-shadow: 0 0 0 0 rgba(229,9,20,0), 0 8px 20px rgba(0,0,0,0.15); }
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-top-color: var(--red);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── NIF SUMMARY ── */
+  #nif-summary {
+    display: none;
+    margin-bottom: 24px;
+  }
+  .nif-total-box {
+    background: linear-gradient(135deg, var(--red-dark), var(--red));
+    border-radius: 8px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .nif-total-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-bottom: 4px;
+  }
+  .nif-total-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .nif-meta {
+    text-align: right;
+    font-size: 13px;
+    opacity: 0.8;
+    line-height: 1.8;
+  }
+
+  .band-breakdown {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .band-tile {
+    background: var(--navy-light);
+    border-radius: 6px;
+    padding: 12px 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .band-tile .band-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 24px;
+  }
+  .band-tile .band-label {
+    font-size: 10px;
+    color: var(--grey);
+    margin-top: 3px;
+    letter-spacing: 0.05em;
+  }
+  .band-tile .band-count {
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .band-10 .band-value { color: var(--gold); }
+  .band-6  .band-value { color: #5dade2; }
+  .band-3  .band-value { color: #58d68d; }
+  .band-1  .band-value { color: #aab7c4; }
+  .band-0  .band-value { color: #566573; }
+
+  /* ── RESULTS TABLE ── */
+  #results-container { display: none; }
+
+  .table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .table-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey-light);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead tr {
+    background: var(--navy-light);
+  }
+  th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey);
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th:last-child { text-align: right; }
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+  td:last-child { text-align: right; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  .nif-pill {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    min-width: 36px;
+    text-align: center;
+  }
+  .nif-10 { background: rgba(240,180,41,0.18); color: var(--gold); }
+  .nif-6  { background: rgba(93,173,226,0.18); color: #5dade2; }
+  .nif-3  { background: rgba(88,214,141,0.18); color: #58d68d; }
+  .nif-1  { background: rgba(170,183,196,0.18); color: #aab7c4; }
+  .nif-0  { background: rgba(86,101,115,0.1);  color: #566573; }
+
+  .rank-text { color: var(--grey-light); font-weight: 500; }
+  .unmatched { color: #e74c3c; font-size: 12px; }
+  .matched-name { color: var(--grey); font-size: 12px; }
+
+  /* ── RANKING INFO BAR ── */
+  #ranking-info {
+    display: none;
+    background: rgba(200, 16, 46, 0.1);
+    border: 1px solid rgba(200, 16, 46, 0.3);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--grey-light);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  #ranking-info a {
+    color: #e87b90;
+    text-decoration: none;
+  }
+  #ranking-info a:hover { text-decoration: underline; }
+
+  /* ── NIF BANDS REFERENCE ── */
+  .bands-ref {
+    background: var(--navy);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+  .bands-ref-title {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--grey);
+    margin-bottom: 10px;
+  }
+  .bands-ref-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .bands-ref-row:last-child { border: none; }
+  .bands-ref-nif { font-weight: 600; }
+
+  /* ── ERROR ── */
+  .error-msg {
+    background: rgba(231, 76, 60, 0.12);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #e87b7b;
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+  .warning-msg {
+    background: rgba(241, 196, 15, 0.12);
+    border: 1px solid rgba(241, 196, 15, 0.3);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #f7dc6f;
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+  .junk-row {
+    background: rgba(241, 196, 15, 0.10) !important;
+  }
+  .junk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(241, 196, 15, 0.16);
+    color: #f7dc6f;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── COPY FEEDBACK ── */
+  
+  
+
+
+  .poules-container {
+    display: none;
+    margin-top: 20px;
+  }
+  .poules-summary {
+    font-size: 12px;
+    color: var(--grey-light);
+    margin: 10px 0 14px;
+    line-height: 1.6;
+  }
+  .poules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .poule-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.02);
+    overflow: hidden;
+    min-height: 100%;
+  }
+  .poule-card-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .poule-card-meta {
+    font-size: 11px;
+    color: var(--grey);
+    font-weight: 500;
+  }
+  .poule-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .poule-list li {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    padding: 10px 14px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+  .poule-name {
+    color: var(--white);
+    font-size: 13px;
+  }
+  .poule-sub {
+    color: var(--grey);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+    .poule-rank {
+    font-size: 12px;
+    color: var(--grey-light);
+    white-space: nowrap;
+  }
+  .poule-item-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .poule-move-select {
+    min-width: 92px;
+    background: rgba(255,255,255,0.05);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-family: 'Barlow', sans-serif;
+  }
+  .poule-edit-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    border: 1px solid rgba(240,180,41,0.24);
+    background: rgba(240,180,41,0.08);
+    color: var(--gold);
+  }
+  .poule-seed {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    color: var(--grey-light);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .poule-card-footer {
+    padding: 10px 14px 12px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    font-size: 11px;
+    color: var(--grey);
+  }
+
+
+  .poules-container.attention {
+    animation: poulesPulse 1.2s ease-out 1;
+  }
+  @keyframes poulesPulse {
+    0% { box-shadow: 0 0 0 rgba(240,180,41,0); }
+    30% { box-shadow: 0 0 0 4px rgba(240,180,41,0.35); }
+    100% { box-shadow: 0 0 0 rgba(240,180,41,0); }
+  }
+
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; }
+    .band-breakdown { grid-template-columns: repeat(5, 1fr); }
+  }
+
+  .poule-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .de-action-row {
+    margin-top: 14px;
+    display: flex;
+    justify-content: flex-start;
+  }
+  .poule-results-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .poule-results-card .card-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 14px;
+    background: rgba(255,255,255,0.03);
+    border-bottom:1px solid var(--border);
+    font-weight:700;
+  }
+  .poule-results-card .card-sub { color: var(--grey-light); font-size: 12px; font-weight: 500; }
+  .poule-results-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .poule-results-table th, .poule-results-table td { padding: 8px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: left; }
+  .poule-results-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); }
+  .poule-results-table td.num, .poule-results-table th.num { text-align: center; width: 56px; }
+  .poule-results-table input {
+    width: 54px; background: rgba(10,22,40,0.9); color: var(--white); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px; padding: 6px 8px; text-align: center; font: inherit;
+  }
+  .poule-results-table input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240,180,41,0.18); }
+  .poule-results-table .place-pill {
+    display:inline-flex; min-width: 28px; justify-content:center; padding: 3px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); font-weight: 700;
+  }
+  .mini-muted { color: var(--grey); font-size: 12px; line-height: 1.5; }
+  .de-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 14px;
+    align-items: start;
+  }
+  .de-round {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 12px 14px;
+  }
+  .de-round-title {
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--white);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .de-match {
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    background: rgba(7,16,30,0.72);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .de-match::after {
+    content: '';
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    width: 12px;
+    border-top: 1px solid rgba(255,255,255,0.18);
+  }
+  .de-round:last-child .de-match::after { display: none; }
+  .de-line {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 10px;
+    min-height: 46px;
+  }
+  .de-line + .de-line { border-top:1px solid rgba(255,255,255,0.10); }
+  .de-line.bye { color: var(--grey); }
+  .de-seed {
+    color: var(--grey-light);
+    font-size: 11px;
+    min-width: 44px;
+    font-weight: 700;
+  }
+  .de-name-wrap { flex:1; }
+  .de-name { font-weight: 700; font-size: 13px; line-height: 1.2; }
+  .de-sub { font-size: 11px; color: var(--grey); margin-top: 2px; }
+  .de-slot { color: var(--grey); font-style: italic; }
+
+
+  .pool-results-table-ui {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .pool-results-table-ui th,
+  .pool-results-table-ui td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    text-align: left;
+  }
+  .pool-results-table-ui th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--grey);
+  }
+  .pool-results-table-ui td.num,
+  .pool-results-table-ui th.num {
+    text-align: center;
+    width: 60px;
+  }
+  .pool-results-table-ui tr:nth-child(odd) {
+    background: rgba(255,255,255,0.02);
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(88,214,141,0.16);
+    color: #8de0aa;
+  }
+
+
+  /* Highlight Predict Poules button to visually connect it to the poule stage */
+  #poules-btn {
+    background: rgba(240,180,41,0.14);
+    border-color: rgba(240,180,41,0.45);
+    color: #f0b429;
+  }
+  #poules-btn:hover:not(:disabled) {
+    background: rgba(240,180,41,0.22);
+    border-color: rgba(240,180,41,0.65);
+    color: #ffd166;
+  }
+
+
+  /* Pulse animation to draw attention to Predict Poules */
+  @keyframes poulePulse {
+    0% { box-shadow: 0 0 0 0 rgba(240,180,41,0.5); }
+    70% { box-shadow: 0 0 0 10px rgba(240,180,41,0); }
+    100% { box-shadow: 0 0 0 0 rgba(240,180,41,0); }
+  }
+  #poules-btn.attention {
+    animation: poulePulse 1.2s ease-out 3;
+  }
+
+
+  .poule-layout-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px;
+    align-items: center;
+  }
+  .poule-layout-label {
+    font-size: 11px;
+    color: var(--grey);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-right: 4px;
+  }
+  .poule-layout-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--grey-light);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Barlow', sans-serif;
+  }
+  .poule-layout-btn:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: var(--white);
+  }
+  .poule-layout-btn.active {
+    background: rgba(240,180,41,0.16);
+    border-color: rgba(240,180,41,0.45);
+    color: var(--gold);
+  }
+
+
+  .info-btn {
+    background: transparent;
+    color: var(--grey-light);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Barlow', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .info-btn:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: var(--white);
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 10, 22, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-panel {
+    width: min(720px, 100%);
+    max-height: min(85vh, 900px);
+    overflow: auto;
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--navy-light);
+  }
+  .modal-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .modal-close {
+    background: transparent;
+    color: var(--grey-light);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .modal-close:hover {
+    color: var(--white);
+    border-color: rgba(255,255,255,0.3);
+  }
+  .modal-body {
+    padding: 18px;
+    color: var(--grey-light);
+    line-height: 1.65;
+    font-size: 14px;
+  }
+  .modal-body h4 {
+    margin: 0 0 8px;
+    color: var(--white);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .modal-body .help-block + .help-block { margin-top: 16px; }
+  @media (max-width: 700px) {
+    .modal-backdrop { align-items: flex-end; padding: 0; }
+    .modal-panel {
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 16px 16px 0 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+    }
+  }
+
+  .notfound-inline {
+    display: inline;
+    white-space: nowrap;
+  }
+
+
+  .seed-override-input {
+    width: 72px;
+    background: rgba(10,22,40,0.9);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 6px;
+    padding: 5px 8px;
+    text-align: center;
+    font: inherit;
+  }
+
+
+  input[type="date"] {
+    width: 100%;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    background: var(--navy);
+    color: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font: inherit;
+    box-sizing: border-box;
+    min-height: 46px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  input[type="date"]:focus {
+    outline: none;
+    border-color: rgba(255,255,255,0.28);
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.05);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.8);
+    cursor: pointer;
+  }
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+  input[type="date"]::-webkit-datetime-edit-text,
+  input[type="date"]::-webkit-datetime-edit-month-field,
+  input[type="date"]::-webkit-datetime-edit-day-field,
+  input[type="date"]::-webkit-datetime-edit-year-field {
+    color: var(--white);
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    🤺 NIF Calculator
+    <span class="logo-badge">BF v11</span>
+  </div>
+  <div class="header-note">Hobby project · Not an official British Fencing tool</div>
+</header>
+
+<main>
+  <!-- LEFT PANEL: Controls -->
+  <div>
+    <div class="panel">
+      <div class="panel-header"><span class="dot"></span>Competition Details<span style="margin-left:auto;display:flex;align-items:center;gap:8px;"><button class="info-btn" type="button" id="nif-help-btn">ⓘ How this works</button></span></div>
+      <div class="panel-body">
+
+        <label for="category">Age Category</label>
+        <select id="category">
+          <option value="senior">Senior</option>
+          <option value="junior" disabled>Junior (not yet supported)</option>
+          <option value="cadet" disabled>Cadet (not yet supported)</option>
+          <option value="intermediate" disabled>Intermediate (not yet supported)</option>
+        </select>
+        <div class="hint">Currently supported: Senior competitions only.</div>
+
+        <label for="event">Event</label>
+        <select id="event">
+          <option value="mens_sabre">Men's / Mixed Sabre</option>
+          <option value="mens_foil">Men's / Mixed Foil</option>
+          <option value="mens_epee">Men's / Mixed Épée</option>
+          <option value="womens_sabre">Women's Sabre</option>
+          <option value="womens_foil">Women's Foil</option>
+          <option value="womens_epee">Women's Épée</option>
+        </select>
+        <label for="competition-name">Competition name</label>
+        <input id="competition-name" type="text" placeholder="Optional">
+
+        <label for="competition-date">Competition date</label>
+<input id="competition-date" type="date" aria-label="Competition date" lang="en-GB">
+        <div class="hint">Format: dd/mm/yyyy</div>
+
+
+        <label for="entrants">Entrants</label>
+        <textarea id="entrants" placeholder="Paste one name per line, or paste names and clubs copied from Sport80. Blank lines will be ignored.&#10;&#10;Example (names only):&#10;Fencer One&#10;Fencer Two&#10;Fencer Three&#10;&#10;Example (alternating name / club):&#10;Fencer One&#10;Example Fencing Club&#10;Fencer Two&#10;Another Fencing Club"></textarea>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="calc-btn" onclick="calculate()">
+            ⚡ Calculate NIF
+          </button>
+        </div>
+
+        <div id="status"></div>
+        <div id="error-box"></div>
+
+      </div>
+    </div>
+
+    <div class="bands-ref">
+      <div class="bands-ref-title" id="ref-title">NIF Bands — Men's Sabre (V1.33)</div>
+      <div class="bands-ref-row"><span>Rank <span id="ref-10">1–15</span></span><span class="bands-ref-nif" style="color:var(--gold)">NIF 10</span></div>
+      <div class="bands-ref-row"><span>Rank <span id="ref-6">16–40</span></span><span class="bands-ref-nif" style="color:#5dade2">NIF 6</span></div>
+      <div class="bands-ref-row"><span>Rank <span id="ref-3">41–100</span></span><span class="bands-ref-nif" style="color:#58d68d">NIF 3</span></div>
+      <div class="bands-ref-row"><span>Rank <span id="ref-1">101–210</span></span><span class="bands-ref-nif" style="color:#aab7c4">NIF 1</span></div>
+      <div class="bands-ref-row"><span><span id="ref-0">&gt;210 / unranked</span></span><span class="bands-ref-nif" style="color:#566573">NIF 0</span></div>
+      <div id="bands-note" style="font-size:10px;color:var(--grey);margin-top:8px;">Men's Sabre uses a custom override based on the latest BF rankings page colour bands, which differs from BF Ranking Schemes V1.33, §7.5.</div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: Results -->
+  <div>
+    <div id="ranking-info"></div>
+
+    <div id="nif-summary">
+      <div class="nif-total-box">
+        <div>
+          <div class="nif-total-label">Competition NIF Total <button class="info-btn" type="button" id="nif-help-btn-summary" style="margin-left:8px;vertical-align:middle;">ⓘ</button></div>
+          <div class="nif-total-value" id="nif-total">—</div>
+        </div>
+        <div class="nif-meta" id="nif-meta"></div>
+      </div>
+      <div class="band-breakdown">
+        <div class="band-tile band-10">
+          <div class="band-value">10</div>
+          <div class="band-label">Rank 1–15</div>
+          <div class="band-count" id="count-10">0</div>
+        </div>
+        <div class="band-tile band-6">
+          <div class="band-value">6</div>
+          <div class="band-label">Rank 16–40</div>
+          <div class="band-count" id="count-6">0</div>
+        </div>
+        <div class="band-tile band-3">
+          <div class="band-value">3</div>
+          <div class="band-label">Rank 41–100</div>
+          <div class="band-count" id="count-3">0</div>
+        </div>
+        <div class="band-tile band-1">
+          <div class="band-value">1</div>
+          <div class="band-label">Rank 101–210</div>
+          <div class="band-count" id="count-1">0</div>
+        </div>
+        <div class="band-tile band-0">
+          <div class="band-value">0</div>
+          <div class="band-label">NIF 0</div>
+          <div class="band-count" id="count-0">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="results-container">
+      <div id="warning-box"></div>
+      <div class="panel">
+                <div id="competition-heading" class="competition-heading" style="display:none;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" onclick="setSort('seed')">Seed<span class="sort-indicator" id="sort-seed"></span></th>
+                <th class="sortable" onclick="setSort('name')">Name (entered)<span class="sort-indicator" id="sort-name"></span></th>
+                <th class="sortable" onclick="setSort('club')">Club<span class="sort-indicator" id="sort-club"></span></th>
+                <th class="sortable" onclick="setSort('rank')">Rank<span class="sort-indicator" id="sort-rank"></span></th>
+                <th>Override Seed</th>
+                <th class="sortable" onclick="setSort('nif')">NIF<span class="sort-indicator" id="sort-nif"></span></th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="poules-container" class="poules-container">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="dot"></span>Predicted Poules
+          <span style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-secondary" id="poule-edit-btn" onclick="togglePouleEditMode()" disabled>✏️ Manual override</button>
+            <button class="btn btn-secondary" id="export-poules-btn" onclick="exportPoulesSheet()" disabled>Export Poule Sheets</button>
+            <button class="info-btn" type="button" id="poules-help-btn">ⓘ How this works</button>
+          </span>
+        </div>
+        <div class="panel-body">
+          <div id="poule-layout-options" class="poule-layout-options"></div><div id="poules-summary" class="poules-summary"></div>
+          <div id="poules-grid" class="poules-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="poule-results-container" class="poules-container">
+      <div class="panel">
+        <div class="panel-header"><span class="dot"></span>Poule Results</div>
+        <div class="panel-body">
+          <div id="poule-results-summary" class="poules-summary"></div>
+          <div id="poule-results-grid" class="poule-results-grid"></div>
+          <div class="de-action-row">
+            <button class="btn btn-secondary" id="pool-results-btn" onclick="showPoolResultsTable()" disabled>
+              📋 Generate Poule Results Sheet
+            </button>
+            <button class="btn btn-secondary" id="de-btn" onclick="generateDETableau()" disabled>
+              🏁 Generate DE Tableau
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pool-results-table-container" class="poules-container">
+      <div class="panel">
+        <div class="panel-header"><span class="dot"></span>Pool Results Table
+          <span style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-secondary" id="print-pool-results-btn" onclick="printPoolResultsSheet()" disabled>🖨️ Print sheet</button>
+          </span>
+        </div>
+        <div class="panel-body">
+          <div id="pool-results-table-summary" class="poules-summary"></div>
+          <div style="overflow-x:auto;">
+            <table class="pool-results-table-ui">
+              <thead>
+                <tr>
+                  <th>Place</th>
+                  <th>Name</th>
+                  <th class="num">V</th>
+                  <th class="num">M</th>
+                  <th class="num">V/M</th>
+                  <th class="num">TS</th>
+                  <th class="num">TR</th>
+                  <th class="num">Ind</th>
+                </tr>
+              </thead>
+              <tbody id="pool-results-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="placeholder" style="color:var(--grey);font-size:14px;padding:60px 0;text-align:center;line-height:2;">
+      Select a category and weapon,<br>import or paste your entrant list, and hit <strong style="color:var(--white)">Calculate NIF</strong>.
+    </div>
+  </div>
+</main>
+
+
+
+<div class="modal-backdrop" id="nif-help-modal" aria-hidden="true">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="nif-help-title">
+    <div class="modal-header">
+      <div class="modal-title" id="nif-help-title">How the NIF checker works</div>
+      <button class="modal-close" type="button" aria-label="Close" id="nif-help-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-block">
+        <h4>What this tool does</h4>
+        <div>This app estimates the likely <strong>NIF (National Influence Factor)</strong> and probable <strong>seeding</strong> for a fencing competition from a list of expected entrants. It works best with entrant lists copied from <strong>Sport80</strong> entry pages. NIF values depend on the selected weapon and gender, so those details must be set correctly before calculating.</div>
+      </div>
+      <div class="help-block">
+        <h4>Ranking and NIF calculations</h4>
+        <div>The app uses the most recent official month-start BF ranking page for seeding, not the separate live ranking links. NIF is determined from the official rankings only four times per year (1 Sep, 1 Dec, 1 Mar, 1 Jun) and remains fixed for the following three months. Because rankings can change between those dates, a fencer’s NIF band may differ from their current ranking.</div>
+      </div>
+      <div class="help-block">
+        <h4>Competition date</h4>
+        <div>If you enter a competition date, the app tries to use the most recent NIF assignment-date ranking snapshot for NIF calculation: 1 Sep, 1 Dec, 1 Mar, or 1 Jun.</div>
+      </div>
+      <div class="help-block">
+        <h4>No date entered</h4>
+        <div>If you leave the competition date blank, the app assumes the competition is upcoming and uses the latest NIF assignment-date snapshot for NIF, while still using the most recent official month-start ranking page for seeding.</div>
+      </div>
+      <div class="help-block">
+        <h4>Override Seed</h4>
+        <div>The Override Seed column changes seeding for poules and DE only. It does not change NIF.</div>
+      </div>
+      <div class="help-block">
+        <h4>Important note</h4>
+        <div>This is a hobby project, not an official British Fencing tool. Version 1.0 is designed for Senior competitions only. It is intended to help planning, but official competition software and published BF data remain the source of truth.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="poules-help-modal" aria-hidden="true">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="poules-help-title">
+    <div class="modal-header">
+      <div class="modal-title" id="poules-help-title">How poules are predicted</div>
+      <button class="modal-close" type="button" aria-label="Close" id="poules-help-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-block">
+        <h4>Seeding</h4>
+        <div>Entrants are ordered by seed using the most recent official month-start BF ranking match unless you type an override into the Override Seed column. Ranked fencers are seeded first by rank, then any remaining NIF 0 entrants are ordered alphabetically by surname.</div>
+      </div>
+      <div class="help-block">
+        <h4>NIF snapshot</h4>
+        <div>If you enter a competition date, NIF is calculated from the most recent assignment-date ranking snapshot (1 Sep, 1 Dec, 1 Mar, 1 Jun). That means a fencer’s seed and NIF band may legitimately differ.</div>
+      </div>
+      <div class="help-block">
+        <h4>Poule sizes</h4>
+        <div>The initial layout keeps poules as equal as possible. The layout buttons let you try other valid poule counts when organisers might prefer fewer larger poules or more smaller ones.</div>
+      </div>
+      <div class="help-block">
+        <h4>Snake seeding</h4>
+        <div>Fencers are assigned in standard snake order so the top seeds are spread across the poules as evenly as possible.</div>
+      </div>
+      <div class="help-block">
+        <h4>Club separation</h4>
+        <div>Within each snake row, the app chooses the best assignment that reduces same-club clashes while keeping the row’s seeds in that same band of strength. This improves realism without large cross-row reshuffles.</div>
+      </div>
+      <div class="help-block">
+        <h4>Review matches</h4>
+        <div>If an entrant still has a possible-match review pending, the prediction is still generated, but the result can improve once that review choice is resolved.</div>
+      </div>
+      <div class="help-block">
+        <h4>Manual seed overrides</h4>
+        <div>The Override Seed column lets you set custom seeds for poule prediction and DE seeding. If you leave it blank, the official month-start BF seed is used. NIF calculation still uses the BF ranking match or the selected NIF snapshot.</div>
+      </div>
+      <div class="help-block">
+        <h4>Important note</h4>
+        <div>This is a planning prediction, not an official draw. It is designed to be useful for organisers, but the final poule composition should still be confirmed in official competition software.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ── NIF BAND LOGIC ──────────────────────────────────────────────
+// Source: BF Ranking Schemes V1.33, Section 7.5
+// Bands vary by weapon and gender. Key: ME/MF/MS/WE/WF/WS
+// Update these if BF publishes a new Ranking Schemes document.
+const NIF_BANDS = {
+  //          [NIF10_max, NIF6_max, NIF3_max, NIF1_max]
+  mens_epee:  [30,  85,  215, 475],
+  mens_foil:  [20,  60,  150, 325],
+  mens_sabre: [15,  50,  125, 270],
+  womens_epee: [15, 40,  100, 220],
+  womens_foil: [15, 40,   90, 185],
+  womens_sabre:[10, 25,   60, 130],
+};
+
+function getBandKey(gender, weapon) {
+  const g = gender === 'womens' ? 'womens' : 'mens';
+  const w = { sabre: 'sabre', foil: 'foil', epee: 'epee' }[weapon] || 'sabre';
+  return `${g}_${w}`;
+}
+
+function getNIF(rank, gender, weapon) {
+  if (!rank || rank <= 0) return 0;
+  const key = getBandKey(gender, weapon);
+  const [b10, b6, b3, b1] = NIF_BANDS[key] || NIF_BANDS.mens_sabre;
+  if (rank <= b10) return 10;
+  if (rank <= b6)  return 6;
+  if (rank <= b3)  return 3;
+  if (rank <= b1)  return 1;
+  return 0;
+}
+
+function getBands(gender, weapon) {
+  const key = getBandKey(gender, weapon);
+  return NIF_BANDS[key] || NIF_BANDS.mens_sabre;
+}
+function getSelectedEventParts() {
+  const value = document.getElementById('event').value || 'mens_sabre';
+  const [gender, weapon] = value.split('_');
+  return { gender, weapon };
+}
+
+function setSelectedEvent(gender, weapon) {
+  const value = `${gender}_${weapon}`;
+  const select = document.getElementById('event');
+  if (select) select.value = value;
+}
+
+
+// ── RANKING PAGE DISCOVERY / FETCHING ───────────────────────────
+// We prefer the dated "main" rankings pages linked from https://www.britishfencing.com/rankings/
+// and only fall back to /rankings-v2/ if we cannot find a current main link.
+const RANKING_SLUGS = {
+  senior: {
+    mens:   { sabre: 'senior-mens-sabre',  foil: 'senior-mens-foil',  epee: 'senior-mens-epee'  },
+    womens: { sabre: 'senior-womens-sabre', foil: 'senior-womens-foil', epee: 'senior-womens-epee' },
+  },
+  junior: {
+    mens:   { sabre: 'junior-mens-sabre',  foil: 'junior-mens-foil',  epee: 'junior-mens-epee'  },
+    womens: { sabre: 'junior-womens-sabre', foil: 'junior-womens-foil', epee: 'junior-womens-epee' },
+  },
+  cadet: {
+    mens:   { sabre: 'cadet-mens-sabre',  foil: 'cadet-mens-foil',  epee: 'cadet-mens-epee'  },
+    womens: { sabre: 'cadet-womens-sabre', foil: 'cadet-womens-foil', epee: 'cadet-womens-epee' },
+  },
+  intermediate: {
+    mens:   { sabre: 'intermediate-mens-sabre',  foil: 'intermediate-mens-foil',  epee: 'intermediate-mens-epee'  },
+    womens: { sabre: 'intermediate-womens-sabre', foil: 'intermediate-womens-foil', epee: 'intermediate-womens-epee' },
+  },
+};
+
+function parseDdMmYyyyDate(dateStr, timeStr = '00:00') {
+  const m = String(dateStr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return null;
+  const [, dd, mm, yyyy] = m;
+  return new Date(`${yyyy}-${mm}-${dd}T${timeStr}:00`);
+}
+
+function parseSlugTimestamp(url, slug) {
+  const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`${escaped}-(\\d{2})-(\\d{2})-(\\d{4})(?:-(\\d{4}))?/?$`, 'i');
+  const m = String(url).match(re);
+  if (!m) return null;
+  const [, dd, mm, yyyy, hhmm] = m;
+  const time = hhmm ? `${hhmm.slice(0,2)}:${hhmm.slice(2,4)}` : '00:00';
+  return new Date(`${yyyy}-${mm}-${dd}T${time}:00`);
+}
+
+
+
+function formatDisplayDateBritish(input) {
+  if (!input) return '';
+  const parts = String(input).split('-');
+  if (parts.length !== 3) return input;
+  const [yyyy, mm, dd] = parts;
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+function formatDisplayDatePretty(input) {
+  if (!input) return '';
+  const parts = String(input).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return input;
+  const [yyyy, mm, dd] = parts;
+  const date = new Date(yyyy, mm - 1, dd);
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function getCompetitionHeading() {
+  const name = (appState.competitionName || '').trim();
+  return name || 'Competition';
+}
+
+function getCompetitionDateLine() {
+  const date = (appState.competitionDate || '').trim();
+  return date ? formatDisplayDatePretty(date) : '';
+}
+
+function toIsoDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseDisplayDate(dateStr) {
+  if (!dateStr) return '';
+  const m = String(dateStr).match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!m) return '';
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+function parseCalculationDateFromText(text) {
+  if (!text) return '';
+  const m = String(text).match(/(\d{2})\/(\d{2})\/(\d{4})\s+\d{2}:\d{2}/i);
+  if (!m) return '';
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+
+function getMostRecentMonthStartDate() {
+  const now = new Date();
+  const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  return toIsoDate(firstOfThisMonth);
+}
+
+function getNifAssignmentDate(input) {
+  let target;
+  if (input) {
+    const parts = String(input).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return '';
+    const [year, month, day] = parts;
+    target = new Date(year, month - 1, day);
+  } else {
+    target = new Date();
+  }
+  if (Number.isNaN(target.getTime())) return '';
+
+  const year = target.getFullYear();
+  const checkpoints = [
+    new Date(year - 1, 8, 1),
+    new Date(year - 1, 11, 1),
+    new Date(year, 2, 1),
+    new Date(year, 5, 1),
+    new Date(year, 8, 1),
+    new Date(year, 11, 1),
+  ];
+
+  let chosen = checkpoints[0];
+  for (const cp of checkpoints) {
+    if (cp <= target) chosen = cp;
+  }
+  return toIsoDate(chosen);
+}
+
+async function collectRankingCandidates(slug) {
+  const rankingsIndexUrl = 'https://www.britishfencing.com/rankings/';
+  const historyUrl = `https://www.britishfencing.com/wp-content/uploads/live-ranking/${slug}.html`;
+  const sources = [rankingsIndexUrl, historyUrl];
+
+  const seen = new Set();
+  const candidates = [];
+
+  // Fetch both source pages in parallel
+  const results = await Promise.allSettled(sources.map(u => fetchTextWithFallbacks(u)));
+
+  results.forEach((result, i) => {
+    if (result.status !== 'fulfilled') return;
+    const sourceUrl = sources[i];
+    try {
+      const doc = new DOMParser().parseFromString(result.value, 'text/html');
+      const anchors = Array.from(doc.querySelectorAll('a[href]'));
+      anchors.forEach(a => {
+        const href = a.getAttribute('href') || '';
+        const absolute = new URL(href, sourceUrl).href;
+        if (seen.has(absolute)) return;
+
+        if (absolute.includes(`/rankings-v2/${slug}/`)) {
+          seen.add(absolute);
+          candidates.push({ url: absolute, isPrimary: false, when: new Date('1970-01-01T00:00:00') });
+          return;
+        }
+
+        if (!absolute.includes(slug)) return;
+        const when = parseSlugTimestamp(absolute, slug);
+        seen.add(absolute);
+        candidates.push({ url: absolute, isPrimary: true, when: when || new Date('1970-01-01T00:00:00') });
+      });
+    } catch (_) {}
+  });
+
+  if (!candidates.some(c => c.url.includes(`/rankings-v2/${slug}/`))) {
+    candidates.push({ url: `https://www.britishfencing.com/rankings-v2/${slug}/`, isPrimary: false, when: new Date('1970-01-01T00:00:00') });
+  }
+
+  candidates.sort((a, b) => {
+    if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+    return (b.when?.getTime?.() || 0) - (a.when?.getTime?.() || 0);
+  });
+
+  return candidates;
+}
+
+function normalizeProxyPayload(text) {
+  if (!text) return '';
+  try {
+    const json = JSON.parse(text);
+    if (typeof json?.contents === 'string') return json.contents;
+    if (typeof json?.body === 'string') return json.body;
+  } catch (_) {}
+  return text;
+}
+
+// ── PROXY CONFIGURATION ──────────────────────────────────────────
+// Paste your deployed Apps Script Web App /exec URL here.
+// Leave as '' to skip and rely on public proxies only.
+const APPS_SCRIPT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzBwaEeMJv54PCcpBtpRymnInqVE07zOClLU40or9ivX7GUDlsblTHxz23PPBGxw73a/exec';
+
+function looksLikeUsefulHtml(text) {
+  if (!text || text.length < 500) return false;
+  return /<(html|table|tbody|tr|td|div|ul|li|a)\b/i.test(text);
+}
+
+async function attemptFetch(url, headers) {
+  const resp = await fetch(url, { headers });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const raw = await resp.text();
+  const text = normalizeProxyPayload(raw);
+  if (!text || !text.trim()) throw new Error('Empty response body');
+  return text;
+}
+
+async function fetchViaAppsScript(targetUrl) {
+  // GET request — Apps Script Web Apps support cross-origin GET natively
+  const proxyUrl = APPS_SCRIPT_PROXY_URL + '?url=' + encodeURIComponent(targetUrl);
+  const resp = await fetch(proxyUrl);
+  if (!resp.ok) throw new Error(`Apps Script proxy HTTP ${resp.status}`);
+  const json = await resp.json();
+  if (json.error) throw new Error(`Apps Script proxy: ${json.error}`);
+  const text = json.contents || '';
+  if (!text.trim()) throw new Error('Apps Script proxy returned empty content');
+  return text;
+}
+
+async function fetchTextWithFallbacks(url) {
+  const HEADERS = { 'Accept': 'text/html,application/json,text/plain,*/*' };
+
+  // 1. Apps Script proxy — runs on a Google server with browser-like headers,
+  //    so BF is unlikely to block it. Best option when configured.
+  if (APPS_SCRIPT_PROXY_URL) {
+    try {
+      const text = await fetchViaAppsScript(url);
+      if (looksLikeUsefulHtml(text)) return text;
+    } catch (_) {}
+  }
+
+  // 2. Try direct with a short timeout (fast-fails for CORS-blocked BF pages)
+  try {
+    const resp = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(3000) });
+    if (resp.ok) {
+      const raw = await resp.text();
+      const text = normalizeProxyPayload(raw);
+      if (looksLikeUsefulHtml(text)) return text;
+    }
+  } catch (_) {}
+
+  // 3. Race public proxies simultaneously — validate content before accepting
+  const proxyUrls = [
+    `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  ];
+
+  const proxyPromises = proxyUrls.map(proxyUrl => attemptFetch(proxyUrl, HEADERS));
+
+  try {
+    const raceResult = await Promise.any(
+      proxyPromises.map(async p => {
+        const text = await p;
+        if (!looksLikeUsefulHtml(text)) throw new Error('Proxy returned unusable content');
+        return text;
+      })
+    );
+    return raceResult;
+  } catch (_) {}
+
+  // 4. Sequential fallback — accept first non-empty response even without HTML check
+  let lastError;
+  for (const p of proxyPromises) {
+    try {
+      const text = await p;
+      if (text && text.trim()) return text;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw new Error(`Unable to fetch BF data. ${lastError?.message || 'All proxies failed'}`);
+}
+
+async function resolveRankingPageUrl(category, gender, weapon, targetCalcDate = '') {
+  const slug = RANKING_SLUGS[category]?.[gender]?.[weapon];
+  if (!slug) throw new Error(`No ranking slug found for ${category} ${gender} ${weapon}`);
+
+  const candidates = await collectRankingCandidates(slug);
+
+  if (!targetCalcDate) {
+    const chosen = candidates[0];
+    return { url: chosen.url, html: null, calculationDate: '' };
+  }
+
+  let nearestBefore = null;
+  for (const candidate of candidates.slice(0, 30)) {
+    try {
+      const candidateHtml = await fetchTextWithFallbacks(candidate.url);
+      const calcDate = parseCalculationDateFromText(candidateHtml);
+      if (!calcDate) continue;
+      if (calcDate === targetCalcDate) {
+        return { url: candidate.url, html: candidateHtml, calculationDate: calcDate };
+      }
+      if (calcDate <= targetCalcDate) {
+        if (!nearestBefore || calcDate > nearestBefore.calculationDate) {
+          nearestBefore = { url: candidate.url, html: candidateHtml, calculationDate: calcDate };
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (nearestBefore) return nearestBefore;
+
+  const chosen = candidates[0];
+  return { url: chosen.url, html: null, calculationDate: '' };
+}
+
+function parseRankingsFromTable(doc) {
+  const rankingsMap = new Map();
+  const tables = doc.querySelectorAll('table');
+
+  for (const table of tables) {
+    const rows = table.querySelectorAll('tr');
+    let rankCol = -1, nameCol = -1;
+
+    for (const row of rows) {
+      const cells = row.querySelectorAll('th, td');
+      const cellTexts = Array.from(cells).map(c => c.textContent.trim().toLowerCase());
+      const rankIdx = cellTexts.findIndex(t => t === 'rank');
+      const nameIdx = cellTexts.findIndex(t => t === 'name');
+      if (rankIdx !== -1 && nameIdx !== -1) {
+        rankCol = rankIdx;
+        nameCol = nameIdx;
+        break;
+      }
+    }
+
+    if (rankCol === -1 || nameCol === -1) continue;
+
+    for (const row of rows) {
+      const cells = row.querySelectorAll('td');
+      if (cells.length <= Math.max(rankCol, nameCol)) continue;
+      const rankText = cells[rankCol]?.textContent.trim();
+      const nameText = cells[nameCol]?.textContent.trim();
+      const rank = parseInt(rankText, 10);
+      if (!rank || !nameText) continue;
+      rankingsMap.set(normalizeNameKey(nameText), rank);
+    }
+
+    if (rankingsMap.size > 0) return rankingsMap;
+  }
+
+  return rankingsMap;
+}
+
+function parseRankingsFromText(text) {
+  const rankingsMap = new Map();
+  const normalizedText = String(text || '').replace(/\r/g, '\n');
+  const lines = normalizedText.split(/\n+/).map(l => l.trim()).filter(Boolean);
+
+  for (const line of lines) {
+    if (!/^\d+\s+/.test(line)) continue;
+    if (/click here to view the full file/i.test(line)) continue;
+
+    // Main BF pages commonly look like:
+    // 1 HALLIWELL Barnaby Shakespeares Swords 112410 78894 ...
+    // We capture rank + SURNAME + one or two forenames before the club/licence columns.
+    const m = line.match(/^(\d+)\s+([A-Z'’\-]+(?:\s+[A-Z'’\-]+)*)\s+([A-Z][A-Za-z'’\-]+(?:\s+[A-Z][A-Za-z'’\-]+){0,2})\s+(.+)$/);
+    if (!m) continue;
+
+    const rank = parseInt(m[1], 10);
+    if (!rank) continue;
+
+    const surname = m[2].trim();
+    const forenames = m[3].trim();
+    const rest = m[4] || '';
+
+    // Ignore obvious false positives that do not contain a licence number later in the row.
+    if (!/\b\d{4,}\b/.test(rest)) continue;
+
+    const key = normalizeNameKey(`${surname} ${forenames}`);
+    rankingsMap.set(key, rank);
+  }
+
+  return rankingsMap;
+}
+
+// ── SESSION CACHE ────────────────────────────────────────────────
+// Rankings only change monthly (NIF snapshots quarterly), so cache
+// results for the lifetime of the page to avoid redundant fetches.
+const _rankingsCache = new Map();
+
+// ── FETCH RANKINGS ───────────────────────────────────────────────
+// Returns: { rankings: Map<normalized name → rank>, lastUpdate: string, sourceUrl: string }
+async function fetchRankings(category, gender, weapon, options = {}) {
+  const targetCalcDate = options?.targetCalcDate || '';
+  const cacheKey = `${category}|${gender}|${weapon}|${targetCalcDate}`;
+  if (_rankingsCache.has(cacheKey)) return _rankingsCache.get(cacheKey);
+
+  const resolved = await resolveRankingPageUrl(category, gender, weapon, targetCalcDate);
+  const sourceUrl = resolved.url;
+  const pageHtml = resolved.html || await fetchTextWithFallbacks(sourceUrl);
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(pageHtml, 'text/html');
+  const bodyText = doc.body?.innerText || doc.documentElement?.textContent || pageHtml;
+
+  let lastUpdate = '';
+  const updateMatch = bodyText.match(/Last update:\s*([^\n|]+)/i);
+  if (updateMatch) {
+    lastUpdate = updateMatch[1].trim();
+  } else {
+    const slug = RANKING_SLUGS[category]?.[gender]?.[weapon];
+    const inferred = parseSlugTimestamp(sourceUrl, slug);
+    if (inferred && !Number.isNaN(inferred.getTime())) {
+      lastUpdate = inferred.toLocaleString('en-GB', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      });
+    }
+  }
+
+  const calculationDate = resolved.calculationDate || parseCalculationDateFromText(pageHtml) || parseDisplayDate(lastUpdate);
+
+  let rankingsMap = parseRankingsFromTable(doc);
+  if (rankingsMap.size === 0) rankingsMap = parseRankingsFromText(bodyText);
+
+  if (rankingsMap.size === 0) {
+    throw new Error('Could not parse ranking data from the BF website. The page format or proxy response may have changed.');
+  }
+
+  const result = { rankings: rankingsMap, lastUpdate, sourceUrl, calculationDate };
+  _rankingsCache.set(cacheKey, result);
+  return result;
+}
+
+function normalizeNameKey(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toUpperCase()
+    .replace(/[’']/g, "'")
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/[^A-Z'\-\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function uniqueTokens(parts) {
+  return [...new Set(parts.filter(Boolean))];
+}
+
+function splitNameParts(name) {
+  return uniqueTokens(normalizeNameKey(name).split(/\s+/));
+}
+
+function compactToken(token) {
+  return String(token || '').replace(/['\-\s]/g, '');
+}
+
+function isInitialMatch(a, b) {
+  return a && b && a[0] === b[0];
+}
+
+function levenshtein(a, b) {
+  const s = compactToken(a);
+  const t = compactToken(b);
+  if (!s) return t.length;
+  if (!t) return s.length;
+
+  const dp = Array.from({ length: s.length + 1 }, () => Array(t.length + 1).fill(0));
+  for (let i = 0; i <= s.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= t.length; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= s.length; i++) {
+    for (let j = 1; j <= t.length; j++) {
+      const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return dp[s.length][t.length];
+}
+
+function givenNameSimilar(a, b) {
+  const aa = compactToken(a);
+  const bb = compactToken(b);
+  if (!aa || !bb) return false;
+  if (aa === bb) return true;
+  if (isInitialMatch(aa, bb) && (aa.length === 1 || bb.length === 1)) return true;
+
+  const dist = levenshtein(aa, bb);
+  const maxLen = Math.max(aa.length, bb.length);
+  if (maxLen <= 4) return dist <= 1;
+  return dist <= 2;
+}
+
+function scoreCandidate(inputParts, keyParts) {
+  if (!inputParts.length || !keyParts.length) return null;
+
+  const inputCompact = inputParts.map(compactToken);
+  const keyCompact = keyParts.map(compactToken);
+
+  const common = inputCompact.filter(p => keyCompact.includes(p));
+  if (common.length === inputCompact.length && inputCompact.length === keyCompact.length) {
+    return { score: 200, reason: 'exact-parts' };
+  }
+
+  const inputSurname = inputParts[inputParts.length - 1];
+  const keySurname = keyParts[0];
+  const surnameMatches = compactToken(inputSurname) === compactToken(keySurname);
+  if (!surnameMatches) return null;
+
+  const inputGiven = inputParts.slice(0, -1);
+  const keyGiven = keyParts.slice(1);
+
+  if (inputGiven.length === 0 && keyGiven.length === 0) {
+    return { score: 80, reason: 'single-token' };
+  }
+
+  let strongGivenMatches = 0;
+  let initialMatches = 0;
+
+  for (const ig of inputGiven) {
+    for (const kg of keyGiven) {
+      if (compactToken(ig) === compactToken(kg)) {
+        strongGivenMatches++;
+        break;
+      }
+      if (givenNameSimilar(ig, kg)) {
+        if (compactToken(ig).length === 1 || compactToken(kg).length === 1) initialMatches++;
+        else strongGivenMatches++;
+        break;
+      }
+    }
+  }
+
+  if (strongGivenMatches === 0 && initialMatches === 0) {
+    return { score: 40, reason: 'surname-only' };
+  }
+
+  const score = 100 + strongGivenMatches * 20 + initialMatches * 8 - Math.abs(inputGiven.length - keyGiven.length) * 3;
+  return { score, reason: strongGivenMatches > 0 ? 'surname+given' : 'surname+initial' };
+}
+
+function buildPossibleMatches(inputParts, rankingsMap) {
+  const surnameCandidates = [];
+  const seen = new Set();
+
+  const surnameOptions = [];
+  if (inputParts.length >= 1) surnameOptions.push(inputParts[inputParts.length - 1]);
+  if (inputParts.length >= 2 && compactToken(inputParts[0]) !== compactToken(inputParts[inputParts.length - 1])) {
+    surnameOptions.push(inputParts[0]);
+  }
+  if (surnameOptions.length === 0) return [];
+
+  for (const [key, rank] of rankingsMap) {
+    const keyParts = key.split(/\s+/).filter(Boolean);
+    const keySurname = compactToken(keyParts[0]);
+    if (!surnameOptions.some(s => compactToken(s) === keySurname)) continue;
+
+    let bestScore = null;
+    for (const surnameGuess of surnameOptions) {
+      let candidateInputParts = inputParts;
+      if (compactToken(inputParts[inputParts.length - 1]) !== compactToken(surnameGuess)) {
+        candidateInputParts = [
+          ...inputParts.slice(1),
+          inputParts[0]
+        ];
+      }
+
+      const scored = scoreCandidate(candidateInputParts, keyParts);
+      if (scored && (!bestScore || scored.score > bestScore.score)) {
+        bestScore = scored;
+      }
+    }
+
+    if (!bestScore) continue;
+
+    if (!seen.has(key)) {
+      surnameCandidates.push({ key, rank, score: bestScore.score, reason: bestScore.reason });
+      seen.add(key);
+    }
+  }
+
+  surnameCandidates.sort((a, b) => a.score === b.score ? a.rank - b.rank : b.score - a.score);
+  return surnameCandidates.slice(0, 5);
+}
+
+// ── NAME MATCHING ────────────────────────────────────────────────
+// BF rankings use "SURNAME Firstname" format.
+// Entrant names may be "Firstname Surname" or "Surname Firstname".
+// We try exact/rotated matches first, then stricter fuzzy matching.
+function matchName(inputName, rankingsMap) {
+  const cleaned = normalizeNameKey(inputName);
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return null;
+
+  // 1. Exact match
+  if (rankingsMap.has(cleaned)) return { key: cleaned, rank: rankingsMap.get(cleaned) };
+
+  // 2. Try all rotations of the name parts
+  for (let i = 0; i < parts.length; i++) {
+    const rotated = [...parts.slice(i), ...parts.slice(0, i)].join(' ');
+    if (rankingsMap.has(rotated)) return { key: rotated, rank: rankingsMap.get(rotated) };
+  }
+
+  // 3. Partial match when every token appears on both sides (safe for middle names / hyphen splits)
+  for (const [key, rank] of rankingsMap) {
+    const keyParts = key.split(/\s+/).filter(Boolean);
+    if (parts.every(p => keyParts.includes(p)) && keyParts.every(p => parts.includes(p))) {
+      return { key, rank };
+    }
+  }
+
+  // 4. Stricter surname+given-name fuzzy matching
+  const candidates = buildPossibleMatches(parts, rankingsMap);
+  if (candidates.length > 0) {
+    // Never auto-match fuzzy surname-based candidates.
+    // Show them as possible matches for manual review instead.
+    return { possible: true, matches: candidates.map(({ key, rank }) => ({ key, rank })) };
+  }
+
+  return null;
+}
+
+
+let appState = {
+  results: [],
+  sortKey: 'default',
+  sortDir: 'asc',
+  gender: 'mens',
+  weapon: 'sabre',
+  meta: null,
+  poules: null,
+  pouleResults: {},
+  deTableau: null,
+  showPoolResultsTable: false,
+  seedMap: new Map(),
+  parseWarning: '',
+  pouleOverrideCount: null,
+  pouleEditMode: false,
+  hasManualPouleEdits: false,
+  manualSeeds: {},
+  competitionName: '',
+  competitionDate: '',
+  nifCalculationDate: '',
+  nifSourceUrl: '',
+  nifLastUpdate: '',
+  nifRankings: null,
+};
+
+function normalizeClub(club) {
+  return String(club || '').replace(/\s+/g, ' ').trim();
+}
+
+function looksLikeClubLine(line) {
+  const value = String(line || '').trim();
+  if (!value) return false;
+  return /(club|fencing|academy|sabre|swords|unaffiliated|university|school|project|blades|espada|phoenix|camden|kent|blackheath|mx|guildford|truro|cardiff|birmingham|stort|seacourt|salle|district|society|association|escrime|knightsbridge|worthing|gravesham|meopham|mallard|lansdowne|centurion|wessex|brixton|crawley|tunbridge|skinners|lionel|ursa|egham|northampton|norfolk|london|kingston|haverstock|tenterden|exeter|chelsea|latymer|royal|international|\bf\.?\s*c\.?\b)/i.test(value);
+}
+
+function looksLikeJunkLine(line) {
+  const value = String(line || '').trim();
+  if (!value) return false;
+
+  // Common UI / metadata fragments that can appear when copying from Sport80 or similar pages.
+  if (/^(?:sport80|rows?|records?|entries?|results?|competitors?|showing\s+\d+.*|page\s+\d+|search|filter|filters?)$/i.test(value)) {
+    return true;
+  }
+
+  // Short alphanumeric site / UI tokens like "sport80" or similar labels.
+  if (/^[a-z]+\d+[a-z\d]*$/i.test(value) && value.length <= 20) {
+    return true;
+  }
+
+  // Numeric metadata lines such as "28 records".
+  if (/^\d+\s+(?:records?|rows?|entries?|results?|competitors?)$/i.test(value)) {
+    return true;
+  }
+
+  return false;
+}
+
+function looksLikeNameLine(line) {
+  const value = String(line || '').trim();
+  if (!value) return false;
+  if (looksLikeJunkLine(value)) return false;
+  if (looksLikeClubLine(value)) return false;
+  const tokens = value.split(/\s+/).filter(Boolean);
+  if (!tokens.length || tokens.length > 6) return false;
+  return tokens.every(token => /^[A-Za-zÀ-ÿ'’.-]+$/.test(token));
+}
+
+function shouldAutoDetectAlternating(nonBlankLines) {
+  if (nonBlankLines.length < 4) return false;
+
+  let clubLikeCount = 0;
+  let strongEvenPattern = 0;
+  let strongOddPattern = 0;
+  let pairedSignals = 0;
+
+  for (let i = 0; i < nonBlankLines.length; i++) {
+    if (looksLikeClubLine(nonBlankLines[i])) clubLikeCount++;
+  }
+
+  for (let i = 0; i + 1 < nonBlankLines.length; i += 2) {
+    if (!looksLikeJunkLine(nonBlankLines[i]) && !looksLikeClubLine(nonBlankLines[i]) && looksLikeClubLine(nonBlankLines[i + 1])) strongEvenPattern++;
+  }
+
+  for (let i = 1; i + 1 < nonBlankLines.length; i += 2) {
+    if (!looksLikeJunkLine(nonBlankLines[i]) && !looksLikeClubLine(nonBlankLines[i]) && looksLikeClubLine(nonBlankLines[i + 1])) strongOddPattern++;
+  }
+
+  for (let i = 0; i + 2 < nonBlankLines.length; i++) {
+    if (!looksLikeJunkLine(nonBlankLines[i])
+        && !looksLikeClubLine(nonBlankLines[i])
+        && !looksLikeJunkLine(nonBlankLines[i + 1])
+        && !looksLikeClubLine(nonBlankLines[i + 1])
+        && looksLikeClubLine(nonBlankLines[i + 2])) {
+      pairedSignals++;
+    }
+  }
+
+  const clubRatio = clubLikeCount / Math.max(1, nonBlankLines.length);
+
+  return strongEvenPattern >= 2
+    || strongOddPattern >= 2
+    || pairedSignals >= 2
+    || (clubLikeCount >= 3 && clubRatio >= 0.25);
+}
+
+function parseEntrants(rawText) {
+  const rawLines = String(rawText || '')
+    .split(/\r?\n/)
+    .map(s => s.replace(/ /g, ' ').trim());
+  const nonBlankLines = rawLines.filter(Boolean);
+  const useAlternating = shouldAutoDetectAlternating(nonBlankLines);
+
+  if (!useAlternating) {
+    return {
+      entrants: nonBlankLines.map(line => ({ name: line, club: '', isJunk: looksLikeJunkLine(line) })),
+      warning: ''
+    };
+  }
+
+  const entrants = [];
+  let warningNeeded = false;
+  let i = 0;
+
+  while (i < nonBlankLines.length) {
+    const currentLine = nonBlankLines[i];
+
+    if (looksLikeJunkLine(currentLine)) {
+      entrants.push({ name: currentLine, club: '', isJunk: true });
+      warningNeeded = true;
+      i++;
+      continue;
+    }
+
+    const entrant = { name: currentLine, club: '', isJunk: false };
+    i++;
+
+    while (i < nonBlankLines.length && looksLikeJunkLine(nonBlankLines[i])) {
+      entrants.push({ name: nonBlankLines[i], club: '', isJunk: true });
+      warningNeeded = true;
+      i++;
+    }
+
+    if (i < nonBlankLines.length) {
+      const candidate = nonBlankLines[i];
+      const next = nonBlankLines[i + 1] || '';
+      const candidateIsClub = looksLikeClubLine(candidate);
+      const candidateIsName = looksLikeNameLine(candidate);
+      const nextIsClub = looksLikeClubLine(next);
+
+      if (candidateIsClub || !candidateIsName || !nextIsClub) {
+        entrant.club = normalizeClub(candidate);
+        i++;
+      } else {
+        warningNeeded = true;
+      }
+    }
+
+    entrants.push(entrant);
+  }
+
+  return {
+    entrants: entrants.filter(e => e.name),
+    warning: warningNeeded ? 'Possible data issue detected: some pasted lines did not pair cleanly as name and club. They were kept as extra entrants without clubs so the rest of the list stays aligned.' : ''
+  };
+}
+
+function surnameSortKey(name) {
+  const parts = splitNameParts(name);
+  if (!parts.length) return '';
+  const surname = parts[parts.length - 1] || '';
+  const rest = parts.slice(0, -1).join(' ');
+  return `${surname} ${rest}`.trim();
+}
+
+function getSelectedCandidate(result) {
+  if (!result || result.selectedCandidateIndex == null || !result.possibleMatches) return null;
+  return result.possibleMatches[result.selectedCandidateIndex] || null;
+}
+
+function getEffectiveResult(result) {
+  const selected = getSelectedCandidate(result);
+  if (selected) {
+    const liveRank = selected.liveRank ?? selected.rank ?? null;
+    const nifRank = selected.nifRank ?? selected.rank ?? liveRank;
+    return {
+      matchedKey: selected.key,
+      rank: liveRank,
+      nifRank,
+      nif: getNIF(nifRank, appState.gender, appState.weapon),
+      review: false,
+      selected,
+    };
+  }
+
+  const liveRank = result.rank ?? null;
+  const nifRank = result.nifRank ?? liveRank;
+  return {
+    matchedKey: result.matchedKey || result.nifMatchedKey,
+    rank: liveRank,
+    nifRank,
+    nif: getNIF(nifRank, appState.gender, appState.weapon),
+    review: !!result.possibleMatches,
+    selected: null,
+  };
+}
+
+function compareValues(a, b, dir = 'asc') {
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  if (typeof a === 'number' && typeof b === 'number') return dir === 'asc' ? a - b : b - a;
+  const cmp = String(a).localeCompare(String(b), undefined, { sensitivity: 'base' });
+  return dir === 'asc' ? cmp : -cmp;
+}
+
+function sortResults(results) {
+  const out = [...results];
+  const { sortKey, sortDir } = appState;
+
+  if (sortKey === 'default') {
+    out.sort((a, b) => {
+      const ea = getEffectiveResult(a);
+      const eb = getEffectiveResult(b);
+      const ar = ea.rank ?? Number.POSITIVE_INFINITY;
+      const br = eb.rank ?? Number.POSITIVE_INFINITY;
+      if (ar !== br) return ar - br;
+      return surnameSortKey(a.name).localeCompare(surnameSortKey(b.name), undefined, { sensitivity: 'base' });
+    });
+    return out;
+  }
+
+  out.sort((a, b) => {
+    const ea = getEffectiveResult(a);
+    const eb = getEffectiveResult(b);
+    let cmp = 0;
+
+    switch (sortKey) {
+      case 'seed':
+        cmp = compareValues((appState.seedMap.get(a.originalIndex) || Number.POSITIVE_INFINITY), (appState.seedMap.get(b.originalIndex) || Number.POSITIVE_INFINITY), sortDir);
+        break;
+      case 'name':
+        cmp = compareValues(surnameSortKey(a.name), surnameSortKey(b.name), sortDir);
+        break;
+      case 'club':
+        cmp = compareValues((a.club || '').toUpperCase(), (b.club || '').toUpperCase(), sortDir);
+        break;
+      case 'rank':
+        cmp = compareValues(ea.rank ?? Number.POSITIVE_INFINITY, eb.rank ?? Number.POSITIVE_INFINITY, sortDir);
+        break;
+      case 'nif':
+        cmp = compareValues(ea.nif, eb.nif, sortDir);
+        break;
+    }
+
+    if (cmp !== 0) return cmp;
+    return compareValues(surnameSortKey(a.name), surnameSortKey(b.name), 'asc');
+  });
+
+  return out;
+}
+
+
+function getDefaultSeedOrder() {
+  return [...appState.results].sort((a, b) => {
+    const ea = getEffectiveResult(a);
+    const eb = getEffectiveResult(b);
+    const ar = ea.rank ?? Number.POSITIVE_INFINITY;
+    const br = eb.rank ?? Number.POSITIVE_INFINITY;
+    if (ar !== br) return ar - br;
+    return surnameSortKey(a.name).localeCompare(surnameSortKey(b.name), undefined, { sensitivity: 'base' });
+  });
+}
+
+function getManualSeedValue(originalIndex) {
+  const raw = appState.manualSeeds ? appState.manualSeeds[originalIndex] : null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function updateManualSeed(originalIndex, value) {
+  const cleaned = String(value || '').replace(/[^0-9]/g, '');
+  if (!appState.manualSeeds) appState.manualSeeds = {};
+  if (!cleaned) delete appState.manualSeeds[originalIndex];
+  else appState.manualSeeds[originalIndex] = Number(cleaned);
+
+  renderResults();
+  if (appState.poules) predictPoules();
+}
+
+function rebuildSeedMap() {
+  const defaultOrdered = getDefaultSeedOrder();
+  const defaultSeedMap = new Map();
+  defaultOrdered.forEach((r, idx) => defaultSeedMap.set(r.originalIndex, idx + 1));
+
+  const ordered = [...defaultOrdered].sort((a, b) => {
+    const aManual = getManualSeedValue(a.originalIndex);
+    const bManual = getManualSeedValue(b.originalIndex);
+    const aFallback = defaultSeedMap.get(a.originalIndex) || 9999;
+    const bFallback = defaultSeedMap.get(b.originalIndex) || 9999;
+    const aEffective = aManual ?? aFallback;
+    const bEffective = bManual ?? bFallback;
+
+    if (aEffective !== bEffective) return aEffective - bEffective;
+    if ((aManual != null) !== (bManual != null)) return aManual != null ? -1 : 1;
+    return aFallback - bFallback;
+  });
+
+  appState.seedMap = new Map();
+  ordered.forEach((r, idx) => appState.seedMap.set(r.originalIndex, idx + 1));
+}
+
+function updateSortIndicators() {
+  ['seed', 'name', 'club', 'rank', 'nif'].forEach(key => {
+    const el = document.getElementById(`sort-${key}`);
+    if (!el) return;
+    if (appState.sortKey === key) {
+      el.textContent = appState.sortDir === 'asc' ? '▲' : '▼';
+    } else {
+      el.textContent = appState.sortKey === 'default' && key === 'seed' ? '▲' : '';
+    }
+  });
+}
+
+function setSort(key) {
+  if (appState.sortKey === key) {
+    appState.sortDir = appState.sortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    appState.sortKey = key;
+    appState.sortDir = key === 'nif' ? 'desc' : 'asc';
+  }
+  renderResults();
+}
+
+function choosePossibleMatch(originalIndex, selectedIndex) {
+  const result = appState.results.find(r => r.originalIndex === originalIndex);
+  if (!result) return;
+  result.selectedCandidateIndex = selectedIndex === '' ? null : Number(selectedIndex);
+  renderResults();
+  if (appState.poules) predictPoules();
+}
+
+
+function renderCompetitionHeading() {
+  const el = document.getElementById('competition-heading');
+  if (!el) return;
+  const name = (appState.competitionName || '').trim();
+  const date = (appState.competitionDate || '').trim();
+  const title = name || 'Competition';
+  const subParts = [];
+  if (date) subParts.push(formatDisplayDatePretty(date));
+  if (appState.meta?.catLabel && appState.meta?.eventLabel) {
+    subParts.push(`${appState.meta.catLabel} ${appState.meta.eventLabel}`);
+  }
+  if (appState.results && appState.results.length) subParts.push(`${appState.results.length} entrants`);
+  el.innerHTML = `
+    <div class="competition-heading-main">
+      <div class="competition-heading-title">${escHtml(title)}</div>
+      <div class="competition-heading-sub">${escHtml(subParts.join(' · '))}</div>
+    </div>
+    <div class="competition-heading-actions">
+      <button class="btn btn-secondary" id="poules-btn" onclick="predictPoules()" ${appState.results?.length ? '' : 'disabled'}>🧩 Predict Poules</button>
+    </div>
+  `;
+  el.style.display = 'flex';
+}
+
+function renderResults() {
+  rebuildSeedMap();
+  renderCompetitionHeading();
+  const results = sortResults(appState.results);
+  const tbody = document.getElementById('results-tbody');
+
+  const total = appState.results.reduce((sum, r) => sum + getEffectiveResult(r).nif, 0);
+  const counts = { 10: 0, 6: 0, 3: 0, 1: 0, 0: 0 };
+  let rankedCount = 0;
+  let reviewCount = 0;
+  appState.results.forEach(r => {
+    const eff = getEffectiveResult(r);
+    counts[eff.nif]++;
+    if (eff.nifRank || eff.rank) rankedCount++;
+    if (!eff.nifRank && !eff.rank && r.possibleMatches) reviewCount++;
+  });
+
+  document.getElementById('nif-total').textContent = total;
+  document.getElementById('nif-meta').innerHTML =
+    `${appState.results.length} entrants<br>${rankedCount} ranked for NIF<br>${reviewCount} review / ${appState.results.length - rankedCount - reviewCount} NIF 0`;
+  document.getElementById('count-10').textContent = counts[10];
+  document.getElementById('count-6').textContent  = counts[6];
+  document.getElementById('count-3').textContent  = counts[3];
+  document.getElementById('count-1').textContent  = counts[1];
+  document.getElementById('count-0').textContent  = counts[0];
+  document.getElementById('nif-summary').style.display = 'block';
+  
+  tbody.innerHTML = results.map(r => {
+    const eff = getEffectiveResult(r);
+    const nifClass = `nif-${eff.nif}`;
+    const rankDisplay = eff.rank
+      ? `<span class="rank-text">#${eff.rank}</span>${eff.nifRank && eff.nifRank !== eff.rank ? `<div class="hint" style="margin-top:4px">NIF snapshot rank #${eff.nifRank}</div>` : ''}`
+      : eff.nifRank
+        ? `<span style="color:var(--grey)">—</span><div class="hint" style="margin-top:4px">NIF snapshot rank #${eff.nifRank}</div>`
+        : r.possibleMatches
+          ? `<span style="color:var(--gold)">Review possible match</span>`
+          : `<span style="color:var(--grey)">—</span>`;
+
+    let nameExtra = '';
+    if (r.possibleMatches) {
+      const options = ['<option value="">Review possible match…</option>']
+        .concat(r.possibleMatches.map((m, idx) => {
+          const optionNifRank = m.nifRank ?? m.rank ?? null;
+          const optionLiveRank = m.liveRank ?? m.rank ?? null;
+          const nif = getNIF(optionNifRank, appState.gender, appState.weapon);
+          const selected = r.selectedCandidateIndex === idx ? 'selected' : '';
+          return `<option value="${idx}" ${selected}>${escHtml(toTitleCase(m.key))} (seed #${optionLiveRank || '—'} / NIF #${optionNifRank || '—'} / NIF ${nif})</option>`;
+        }))
+        .join('');
+      const selectedLabel = eff.selected ? `<div class="hint" style="margin-top:4px;color:var(--gold)">Using ${escHtml(toTitleCase(eff.selected.key))} (seed #${eff.selected.liveRank ?? eff.selected.rank ?? '—'} / NIF #${eff.selected.nifRank ?? eff.selected.rank ?? '—'} / NIF ${eff.nif})</div>` : '';
+      nameExtra = `<div style="margin-top:6px"><select class="review-select" onchange="choosePossibleMatch(${r.originalIndex}, this.value)">${options}</select>${selectedLabel}</div>`;
+    } else if (!eff.matchedKey) {
+      nameExtra = `<span class="notfound-inline" style="margin-left:8px;color:#ff6b6b;font-size:12px;">⚠ Not found</span>`;
+    }
+    if (r.isJunk) {
+      nameExtra += `<div class="junk-badge">⚠ Possible junk line</div>`;
+    }
+
+    const seed = appState.seedMap.get(r.originalIndex) || '—';
+    return `<tr class="${r.isJunk ? 'junk-row' : ''}">
+      <td style="color:var(--grey-light);font-size:12px;font-weight:700">${seed}</td>
+      <td>${escHtml(r.name)}${nameExtra}</td>
+      <td class="club-text">${escHtml(r.club || '—')}</td>
+      <td>${rankDisplay}</td>
+      <td>
+        <input
+          class="seed-override-input"
+          inputmode="numeric"
+          value="${escHtml(String(getManualSeedValue(r.originalIndex) || ''))}"
+          onchange="updateManualSeed(${r.originalIndex}, this.value)"
+          placeholder="Seed"
+        >
+      </td>
+      <td><span class="nif-pill ${nifClass}">${eff.nif}</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('results-container').style.display = 'block';
+  document.getElementById('placeholder').style.display = 'none';
+  const poulesBtn = document.getElementById('poules-btn');
+  if (poulesBtn) poulesBtn.disabled = !appState.results.length;
+  const exportBtn = document.getElementById('export-poules-btn');
+  if (exportBtn) exportBtn.disabled = !(appState.poules && appState.poules.length);
+  const deBtn = document.getElementById('de-btn');
+  if (deBtn) deBtn.disabled = !(appState.poules && appState.poules.length);
+  updateSortIndicators();
+
+  if (appState.meta) {
+    window._lastResults = {
+      results,
+      total,
+      lastUpdate: appState.meta.lastUpdate,
+      catLabel: appState.meta.catLabel,
+      genLabel: appState.meta.genLabel,
+      weaponLabel: appState.meta.weaponLabel,
+    };
+  }
+}
+
+
+function getSeededResults() {
+  rebuildSeedMap();
+  return [...appState.results].sort((a, b) => (appState.seedMap.get(a.originalIndex) || 9999) - (appState.seedMap.get(b.originalIndex) || 9999)).map((r, idx) => {
+    const eff = getEffectiveResult(r);
+    return {
+      seed: idx + 1,
+      name: r.name,
+      club: r.club || '',
+      originalIndex: r.originalIndex,
+      rank: eff.rank,
+      nif: eff.nif,
+      matchedKey: eff.matchedKey,
+      review: !!r.possibleMatches && !eff.selected,
+    };
+  });
+}
+
+function buildPoolLayoutForCount(count, pools) {
+  if (!pools || pools < 1) return null;
+  const base = Math.floor(count / pools);
+  const extra = count % pools;
+  const maxSize = base + (extra > 0 ? 1 : 0);
+  if (base < 5 || maxSize > 8) return null;
+  return Array.from({ length: pools }, (_, i) => base + (i < extra ? 1 : 0));
+}
+
+function getPoolLayout(count, overridePools = null) {
+  if (overridePools != null) {
+    const manual = buildPoolLayoutForCount(count, overridePools);
+    if (manual) return manual;
+  }
+
+  if (count <= 7) return [count];
+
+  for (let pools = Math.ceil(count / 7); pools <= Math.floor(count / 6); pools++) {
+    const base = Math.floor(count / pools);
+    const extra = count % pools;
+    if (base >= 6 && base <= 7 && base + (extra > 0 ? 1 : 0) <= 7) {
+      return Array.from({ length: pools }, (_, i) => base + (i < extra ? 1 : 0));
+    }
+  }
+
+  const pools = Math.max(1, Math.round(count / 6));
+  const base = Math.floor(count / pools);
+  const extra = count % pools;
+  return Array.from({ length: pools }, (_, i) => base + (i < extra ? 1 : 0));
+}
+
+function getAlternativePoolLayouts(count, currentPoolCount) {
+  const options = [];
+  const minPools = Math.max(1, Math.ceil(count / 8));
+  const maxPools = Math.max(minPools, Math.floor(count / 5));
+  for (let pools = minPools; pools <= maxPools; pools++) {
+    const layout = buildPoolLayoutForCount(count, pools);
+    if (!layout) continue;
+    options.push({ pools, layout });
+  }
+  options.sort((a, b) => a.pools - b.pools);
+  return options.filter(opt => opt.pools !== currentPoolCount);
+}
+
+function buildSnakeRows(poolSizes) {
+  const maxSize = Math.max(...poolSizes);
+  const rows = [];
+  for (let row = 1; row <= maxSize; row++) {
+    const activePools = poolSizes
+      .map((size, idx) => ({ size, idx }))
+      .filter(p => p.size >= row)
+      .map(p => p.idx);
+    rows.push(row % 2 === 1 ? activePools : [...activePools].reverse());
+  }
+  return rows;
+}
+
+function countClubConflicts(pool, club) {
+  const normalized = normalizeClub(club).toUpperCase();
+  if (!normalized) return 0;
+
+  // Do not treat unaffiliated fencers as a club conflict.
+  if (normalized === 'UNAFFILIATED') return 0;
+
+  return pool.filter(f => {
+    const other = normalizeClub(f.club).toUpperCase();
+    if (!other || other === 'UNAFFILIATED') return false;
+    return other === normalized;
+  }).length;
+}
+
+
+function permutations(arr) {
+  if (arr.length <= 1) return [arr.slice()];
+  const out = [];
+  for (let i = 0; i < arr.length; i++) {
+    const head = arr[i];
+    const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+    const perms = permutations(rest);
+    perms.forEach(p => out.push([head].concat(p)));
+  }
+  return out;
+}
+
+function chooseBestRowAssignment(rowFencers, rowPools, pools) {
+  const assignments = permutations(rowPools);
+  let best = null;
+
+  assignments.forEach(assign => {
+    let score = 0;
+    for (let i = 0; i < rowFencers.length; i++) {
+      const fencer = rowFencers[i];
+      const poolIndex = assign[i];
+      const clubConflicts = countClubConflicts(pools[poolIndex].fencers, fencer.club);
+      const distance = Math.abs(i - rowPools.indexOf(poolIndex));
+      score += clubConflicts * 100 + distance;
+    }
+    if (!best || score < best.score) best = { score, assign };
+  });
+
+  return best ? best.assign : rowPools;
+}
+
+function rerunPoulesWithCount(poolsCount) {
+  appState.pouleOverrideCount = poolsCount == null ? null : poolsCount;
+  predictPoules();
+}
+
+function togglePouleEditMode() {
+  appState.pouleEditMode = !appState.pouleEditMode;
+  renderPoules();
+}
+
+function moveFencerToPoule(fromPoolIndex, localIndex, targetPoolIndex) {
+  const fromIdx = Number(fromPoolIndex);
+  const localIdx = Number(localIndex);
+  const toIdx = Number(targetPoolIndex);
+  if (!Number.isInteger(fromIdx) || !Number.isInteger(localIdx) || !Number.isInteger(toIdx)) return;
+  if (!appState.poules || !appState.poules[fromIdx] || !appState.poules[toIdx]) return;
+  if (fromIdx === toIdx) return;
+
+  const pools = (appState.poules || []).map(pool => ({
+    ...pool,
+    fencers: [...(pool.fencers || [])],
+  }));
+
+  const moved = pools[fromIdx].fencers.splice(localIdx, 1)[0];
+  if (!moved) return;
+
+  pools[toIdx].fencers.push(moved);
+  pools.forEach(pool => {
+    pool.fencers.sort((a, b) => (a.seed || 9999) - (b.seed || 9999));
+    pool.size = pool.fencers.length;
+  });
+
+  appState.poules = pools;
+  appState.hasManualPouleEdits = true;
+  appState.deTableau = null;
+  initializePouleResults();
+  renderPoules();
+  renderPouleResultsEditor();
+  renderDETableau();
+
+  const deBtn = document.getElementById('de-btn');
+  if (deBtn) deBtn.disabled = false;
+
+  showWarning('Manual poule edits applied. Poule results and DE tableau have been reset to match the updated assignments.');
+}
+
+
+function predictPoules() {
+  if (!appState.results.length) {
+    showError('Calculate NIF first, then predict poules.');
+    return;
+  }
+  clearError();
+  clearWarning();
+  const seeded = getSeededResults();
+  const poolSizes = getPoolLayout(seeded.length, appState.pouleOverrideCount);
+  const pools = poolSizes.map((size, idx) => ({
+    name: `Poule ${String.fromCharCode(65 + idx)}`,
+    size,
+    fencers: [],
+  }));
+
+  const rows = buildSnakeRows(poolSizes);
+  let seedIdx = 0;
+
+  rows.forEach(rowPools => {
+    const rowFencers = [];
+    for (let i = 0; i < rowPools.length && seedIdx < seeded.length; i++) {
+      rowFencers.push(seeded[seedIdx++]);
+    }
+    if (!rowFencers.length) return;
+
+    const chosenPools = chooseBestRowAssignment(rowFencers, rowPools, pools);
+    rowFencers.forEach((fencer, idx) => {
+      pools[chosenPools[idx]].fencers.push(fencer);
+    });
+  });
+
+  appState.poules = pools;
+  appState.deTableau = null;
+  appState.pouleEditMode = false;
+  appState.hasManualPouleEdits = false;
+  initializePouleResults();
+  renderPoules();
+  renderPouleResultsEditor();
+  renderDETableau();
+  const deBtn = document.getElementById('de-btn');
+  if (deBtn) deBtn.disabled = false;
+}
+
+function getPouleBoutOrder(size) {
+  const orders = {
+    5: [[1,2],[3,4],[5,1],[2,3],[4,5],[1,3],[2,5],[4,1],[3,5],[2,4]],
+    6: [[1,2],[3,4],[5,6],[1,3],[2,5],[4,6],[1,4],[2,6],[3,5],[1,5],[2,4],[3,6],[1,6],[2,3],[4,5]],
+    7: [[1,2],[3,4],[5,6],[7,1],[2,3],[4,5],[6,7],[1,3],[2,5],[4,6],[7,3],[1,4],[2,6],[5,7],[3,6],[1,5],[2,4],[6,7],[3,5],[1,6],[2,7]]
+  };
+  return orders[size] || [];
+}
+
+function buildPouleMatrix(pool) {
+  const fencers = pool.fencers || [];
+  const size = fencers.length;
+  const headerCells = fencers.map((_, idx) => `<th class="bout-col">${idx + 1}</th>`).join('');
+  const rows = fencers.map((f, rowIdx) => {
+    const boutCells = fencers.map((_, colIdx) => {
+      if (rowIdx === colIdx) return '<td class="diag-cell">—</td>';
+      return '<td class="bout-cell"></td>';
+    }).join('');
+    return `
+      <tr>
+        <td class="seed-cell">${f.seed}</td>
+        <td class="index-cell">${rowIdx + 1}</td>
+        <td class="name-cell">
+          <div class="sheet-name">${escHtml(f.name)}</div>
+          <div class="sheet-club">${escHtml(f.club || 'No club shown')}</div>
+        </td>
+        ${boutCells}
+        <td class="stat-cell"></td>
+        <td class="stat-cell"></td>
+        <td class="stat-cell"></td>
+        <td class="stat-cell"></td>
+        <td class="place-cell"></td>
+      </tr>`;
+  }).join('');
+
+  return `
+    <table class="pool-sheet-table">
+      <thead>
+        <tr>
+          <th class="seed-cell">Seed</th>
+          <th class="index-cell">#</th>
+          <th class="name-cell">Fencer / Club</th>
+          ${headerCells}
+          <th class="stat-cell">V</th>
+          <th class="stat-cell">TS</th>
+          <th class="stat-cell">TR</th>
+          <th class="stat-cell">Ind</th>
+          <th class="place-cell">Place</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function buildPouleBoutOrderHtml(pool) {
+  const order = getPouleBoutOrder((pool.fencers || []).length);
+  if (!order.length) return '';
+  return `
+    <div class="bout-order">
+      <div class="mini-heading">Suggested bout order</div>
+      <ol>
+        ${order.map(pair => `<li>${pair[0]} v ${pair[1]}</li>`).join('')}
+      </ol>
+    </div>`;
+}
+
+function buildPoulesSheetHtml() {
+  const pools = appState.poules || [];
+  if (!pools.length) return '';
+
+  const meta = appState.meta || {};
+  const title = `${meta.catLabel || ''} ${meta.genLabel || ''} ${meta.weaponLabel || ''}`.trim();
+  const generatedAt = new Date().toLocaleString();
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escHtml(title)} — Poule Sheets</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; color: #111; background: #fff; }
+  .page { width: 210mm; min-height: 297mm; padding: 8mm 9mm; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .sheet-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+    align-items: start;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #000;
+  }
+  .sheet-header-main { min-width: 0; }
+  .sheet-event {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 2px;
+  }
+  .sheet-event-date {
+    font-size: 11px;
+    color: #333;
+    margin-bottom: 4px;
+  }
+  .title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #222;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(110px, 1fr));
+    gap: 4px 8px;
+    font-size: 10.5px;
+    margin-top: 6px;
+  }
+  .meta-line {
+    border: 1px solid #666;
+    min-height: 18px;
+    padding: 3px 5px;
+  }
+  .meta-line strong { font-weight: 700; }
+  .pool-badge {
+    border: 2px solid #000;
+    padding: 8px 12px 7px;
+    min-width: 34mm;
+    text-align: center;
+  }
+  .pool-name {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .pool-size {
+    font-size: 10.5px;
+    color: #444;
+    margin-top: 5px;
+  }
+  .pool-sheet-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 6px; border: 2px solid #000; }
+  .pool-sheet-table th, .pool-sheet-table td { border: 1px solid #000; padding: 3px 2px; font-size: 10px; text-align: center; vertical-align: middle; }
+  .pool-sheet-table th { background: #efefef; text-transform: uppercase; letter-spacing: 0.03em; font-size: 9.5px; }
+  .seed-cell { width: 9mm; }
+  .index-cell { width: 7mm; }
+  .name-cell { width: 47mm; text-align: left !important; }
+  .bout-col, .bout-cell, .diag-cell { width: 8mm; }
+  .stat-cell { width: 10mm; }
+  .place-cell { width: 11mm; }
+  .sheet-name { font-weight: 700; font-size: 10.5px; line-height: 1.05; text-transform: uppercase; }
+  .sheet-club { font-size: 8.5px; color: #222; line-height: 1.1; margin-top: 1px; }
+  .diag-cell { background: #d9d9d9; font-weight: 700; }
+  .bout-cell { height: 10.5mm; }
+  .footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .box { border: 1.5px solid #000; padding: 7px; min-height: 42mm; }
+  .mini-heading { font-size: 10px; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .bout-order ol { columns: 2; column-gap: 16px; margin: 0; padding-left: 16px; font-size: 10px; }
+  .bout-order li { margin: 0 0 2px; }
+  .notes-lines { height: 29mm; background-image: linear-gradient(to bottom, transparent 0, transparent 5.6mm, rgba(0,0,0,0.28) 5.6mm, rgba(0,0,0,0.28) 5.8mm); background-size: 100% 5.8mm; }
+  .print-note { margin-top: 6px; font-size: 9px; color: #444; }
+  @page { size: A4 portrait; margin: 0; }
+  @media print { body { background: #fff; } .page { page-break-after: always; } .page:last-child { page-break-after: auto; } }
+</style>
+</head>
+<body>
+  ${pools.map(pool => `
+    <section class="page">
+      <div class="sheet-header">
+        <div class="sheet-header-main">
+          <div class="sheet-event">${escHtml(getCompetitionHeading())}</div>
+          ${getCompetitionDateLine() ? `<div class="sheet-event-date">${escHtml(getCompetitionDateLine())}</div>` : ``}
+          <div class="title">${escHtml(title || 'Fencing Competition')}</div>
+          <div class="meta-grid">
+            <div class="meta-line"><strong>Weapon:</strong> ${escHtml(meta.weaponLabel || '')}</div>
+            <div class="meta-line"><strong>Round:</strong> Pools</div>
+            <div class="meta-line"><strong>Generated:</strong> ${escHtml(generatedAt)}</div>
+            <div class="meta-line"><strong>Referee:</strong> </div>
+            <div class="meta-line"><strong>Date:</strong> </div>
+            <div class="meta-line"><strong>Piste:</strong> </div>
+          </div>
+        </div>
+        <div class="pool-badge">
+          <div class="pool-name">${escHtml(pool.name)}</div>
+          <div class="pool-size">${pool.fencers.length} fencers</div>
+        </div>
+      </div>
+
+      ${buildPouleMatrix(pool)}
+
+      <div class="footer-grid">
+        ${buildPouleBoutOrderHtml(pool)}
+        <div class="box">
+          <div class="mini-heading">Notes</div>
+          <div class="notes-lines"></div>
+        </div>
+      </div>
+
+      <div class="print-note">Predicted poule sheet only. Check against the official event software before the competition starts.</div>
+    </section>
+  `).join('')}
+
+</body>
+</html>`;
+}
+
+
+function buildConnectedBracketSvg(tableau) {
+  const rounds = tableau.rounds || [];
+  if (!rounds.length) return '';
+
+  const firstRound = rounds[0] || { matches: [] };
+  const firstMatchCount = Math.max(1, firstRound.matches.length);
+  const slotPitch = 26;
+  const topMargin = 36;
+  const bottomMargin = 30;
+  const leftMargin = 18;
+  const seedColW = 22;
+  const nameColW = 170;
+  const entryW = seedColW + nameColW;
+  const colGap = 120;
+  const roundLabelH = 18;
+  const connectorInset = 18;
+  const finalStub = 60;
+  const pageHeight = topMargin + (firstMatchCount * 2 - 1) * slotPitch + bottomMargin + roundLabelH;
+  const width = leftMargin + entryW + (rounds.length - 1) * colGap + finalStub + 40;
+  const firstLineStartX = leftMargin + entryW;
+
+  const roundCenters = [];
+  const firstCenters = [];
+  const firstSlotYs = [];
+
+  for (let m = 0; m < firstMatchCount; m++) {
+    const y1 = topMargin + (m * 2) * slotPitch;
+    const y2 = topMargin + (m * 2 + 1) * slotPitch;
+    firstSlotYs.push([y1, y2]);
+    firstCenters.push((y1 + y2) / 2);
+  }
+  roundCenters.push(firstCenters);
+
+  for (let r = 1; r < rounds.length; r++) {
+    const prev = roundCenters[r - 1] || [];
+    const centers = [];
+    for (let i = 0; i < prev.length; i += 2) {
+      const a = prev[i];
+      const b = prev[i + 1] != null ? prev[i + 1] : prev[i];
+      centers.push((a + b) / 2);
+    }
+    roundCenters.push(centers);
+  }
+
+  const esc = (s) => escHtml(String(s ?? ''));
+  const roundLabel = (title, x) => `<text x="${x}" y="18" font-size="11" font-weight="700" text-anchor="middle">${esc(title)}</text>`;
+  const roundX = (r) => firstLineStartX + r * colGap;
+
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${pageHeight}" viewBox="0 0 ${width} ${pageHeight}">`;
+  svg += `<style>
+    .seed{font:700 10px Arial,Helvetica,sans-serif;}
+    .name{font:10px Arial,Helvetica,sans-serif;}
+    .line{stroke:#000;stroke-width:1;fill:none;stroke-linecap:square;shape-rendering:crispEdges;}
+    .box{stroke:#000;stroke-width:1;fill:none;shape-rendering:crispEdges;}
+  </style>`;
+
+  svg += roundLabel(rounds[0].title || 'Round 1', leftMargin + entryW / 2);
+  for (let r = 1; r < rounds.length; r++) {
+    svg += roundLabel(rounds[r].title || `Round ${r + 1}`, roundX(r - 1) + colGap / 2);
+  }
+
+  firstRound.matches.forEach((match, matchIdx) => {
+    const ys = firstSlotYs[matchIdx];
+    match.slots.forEach((slot, slotIdx) => {
+      const y = ys[slotIdx];
+      svg += `<rect class="box" x="${leftMargin}" y="${y - 10}" width="${seedColW}" height="20" />`;
+      svg += `<rect class="box" x="${leftMargin + seedColW}" y="${y - 10}" width="${nameColW}" height="20" />`;
+      const seedText = slot && !slot.placeholder ? esc(slot.deSeed) : '—';
+      let nameText = 'BYE';
+      if (slot && slot.name) nameText = slot.name;
+      if (slot && slot.placeholder) nameText = slot.placeholder;
+      svg += `<text class="seed" x="${leftMargin + seedColW / 2}" y="${y + 3}" text-anchor="middle">${seedText}</text>`;
+      svg += `<text class="name" x="${leftMargin + seedColW + 4}" y="${y + 3}">${esc(nameText)}</text>`;
+    });
+  });
+
+  for (let r = 0; r < rounds.length; r++) {
+    const parentX = roundX(r);
+    const nextX = r === rounds.length - 1 ? parentX + finalStub : roundX(r + 1);
+    const centers = roundCenters[r] || [];
+
+    rounds[r].matches.forEach((match, matchIdx) => {
+      const midY = centers[matchIdx];
+      const joinX = parentX + connectorInset;
+
+      if (r === 0) {
+        const [y1, y2] = firstSlotYs[matchIdx];
+        svg += `<line class="line" x1="${firstLineStartX}" y1="${y1}" x2="${joinX}" y2="${y1}" />`;
+        svg += `<line class="line" x1="${firstLineStartX}" y1="${y2}" x2="${joinX}" y2="${y2}" />`;
+        svg += `<line class="line" x1="${joinX}" y1="${y1}" x2="${joinX}" y2="${y2}" />`;
+      } else {
+        const childCenters = roundCenters[r - 1] || [];
+        const childA = childCenters[matchIdx * 2];
+        const childB = childCenters[matchIdx * 2 + 1] != null ? childCenters[matchIdx * 2 + 1] : childCenters[matchIdx * 2];
+        svg += `<line class="line" x1="${parentX}" y1="${childA}" x2="${joinX}" y2="${childA}" />`;
+        svg += `<line class="line" x1="${parentX}" y1="${childB}" x2="${joinX}" y2="${childB}" />`;
+        svg += `<line class="line" x1="${joinX}" y1="${childA}" x2="${joinX}" y2="${childB}" />`;
+      }
+
+      svg += `<line class="line" x1="${joinX}" y1="${midY}" x2="${nextX}" y2="${midY}" />`;
+    });
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+function buildDETableauPrintHtml() {
+  const tableau = appState.deTableau;
+  const meta = appState.meta || {};
+  if (!tableau) return '';
+  const title = `${meta.catLabel || ''} ${meta.genLabel || ''} ${meta.weaponLabel || ''}`.trim();
+  const generatedAt = new Date().toLocaleString();
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escHtml(title)} — DE Tableau</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; color: #111; background: #fff; }
+  .page { min-height: 297mm; padding: 10mm 10mm 12mm; }
+  .sheet-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+  
+  .title { font-size: 19px; font-weight: 700; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.02em; }
+  
+  
+  .meta-box { display:none; }
+  .meta-row { display: flex; align-items: center; gap: 6px; min-height: 9mm; }
+  .meta-label { font-weight: 700; min-width: 22mm; }
+  .fill-line { flex: 1; border-bottom: 1px solid #000; height: 0; }
+  .tableau-wrap { overflow: hidden; }
+  .tableau-svg { width: 100%; height: auto; display: block; }
+  .print-note { margin-top: 6px; font-size: 9px; color: #444; }
+  @page { size: A4 landscape; margin: 0; }
+  @media print { body { background: #fff; } }
+</style>
+</head>
+<body>
+  <section class="page">
+    <div class="sheet-header">
+      <div class="title-block">
+        <div class="title">${escHtml(getCompetitionHeading())}</div>
+        <div class="subtitle">Direct Elimination of ${escHtml(String(tableau.size))}</div>
+        <div class="subtle">${escHtml(title || 'Fencing Competition')} • Generated ${escHtml(generatedAt)}</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-row"><span class="meta-label">Tournament:</span><span class="fill-line"></span></div>
+        <div class="meta-row"><span class="meta-label">Competition:</span><span class="fill-line"></span></div>
+        <div class="meta-row"><span class="meta-label">Date:</span><span class="fill-line"></span></div>
+      </div>
+    </div>
+    <div class="tableau-wrap">
+      ${buildConnectedBracketSvg(tableau)}
+    </div>
+    <div class="print-note">Planning tableau only. Confirm official seeding and DE order in tournament software before use.</div>
+  </section>
+</body>
+</html>`;
+}
+
+function exportPoulesSheet() {
+  if (!appState.poules || !appState.poules.length) {
+    showError('Predict poules first, then export the poules sheet.');
+    return;
+  }
+  clearError();
+  const html = buildPoulesSheetHtml();
+  const win = window.open('', '_blank');
+  if (!win) {
+    showError('Your browser blocked the export window. Please allow pop-ups for this file and try again.');
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+}
+
+function renderPoules() {
+  const container = document.getElementById('poules-container');
+  const grid = document.getElementById('poules-grid');
+  const summary = document.getElementById('poules-summary');
+  const layoutOptions = document.getElementById('poule-layout-options');
+  const pools = appState.poules || [];
+  if (!pools.length) {
+    container.style.display = 'none';
+    return;
+  }
+
+  const reviewCount = appState.results.filter(r => r.possibleMatches && getSelectedCandidate(r) == null).length;
+  const entrantCount = (appState.results || []).length;
+  const currentPoolCount = pools.length;
+  const currentLayoutText = pools.map(p => p.fencers.length).join(', ');
+  const allLayouts = [];
+  const minPools = Math.max(1, Math.ceil(entrantCount / 8));
+  const maxPools = Math.max(minPools, Math.floor(entrantCount / 5));
+  for (let poolsCount = minPools; poolsCount <= maxPools; poolsCount++) {
+    const layout = buildPoolLayoutForCount(entrantCount, poolsCount);
+    if (!layout) continue;
+    allLayouts.push({ pools: poolsCount, layout });
+  }
+
+  const autoLayout = getPoolLayout(entrantCount);
+  const allLayoutsWithCurrent = [];
+  const seenPools = new Set();
+
+  [{ pools: autoLayout.length, layout: autoLayout, isAuto: true }, ...allLayouts]
+    .forEach(opt => {
+      if (seenPools.has(opt.pools)) return;
+      seenPools.add(opt.pools);
+      allLayoutsWithCurrent.push(opt);
+    });
+
+  allLayoutsWithCurrent.sort((a, b) => a.pools - b.pools);
+
+  const buttons = [
+    `<span class="poule-layout-label">Poule layout</span>`,
+    ...allLayoutsWithCurrent.map(opt => {
+      const isActive =
+        (appState.pouleOverrideCount == null && opt.isAuto) ||
+        appState.pouleOverrideCount === opt.pools;
+
+      const clickValue = opt.isAuto ? "null" : String(opt.pools);
+      return `<button class="poule-layout-btn ${isActive ? 'active' : ''}" onclick="rerunPoulesWithCount(${clickValue})">${opt.pools} poules (${opt.layout.join(', ')})</button>`;
+    })
+  ];
+  layoutOptions.innerHTML = buttons.join('');
+
+  const summaryBits = [
+    `Current layout: <strong>${currentPoolCount} poules</strong> sized ${currentLayoutText}.`,
+    `Use the poule layout buttons above to compare valid options.`,
+    `Snake seeding is preserved, and same-club conflicts are reduced using a best-fit assignment within each snake row.`,
+  ];
+  if (reviewCount) {
+    summaryBits.push(`<strong>${reviewCount}</strong> entrant${reviewCount === 1 ? '' : 's'} still need a review choice for best results.`);
+  }
+  if (appState.pouleEditMode) {
+    summaryBits.push(`<span class="poule-edit-chip">Manual override on</span> Use the dropdown beside any fencer to move them to a different poule.`);
+  } else if (appState.hasManualPouleEdits) {
+    summaryBits.push(`<span class="poule-edit-chip">Manual edits applied</span> Current poules now reflect your custom assignments.`);
+  }
+  summary.innerHTML = summaryBits.join(' ');
+
+  grid.innerHTML = pools.map((pool, poolIndex) => `
+    <div class="poule-card">
+      <div class="poule-card-header">
+        <span>${pool.name}</span>
+        <span class="poule-card-meta">${pool.fencers.length} fencers</span>
+      </div>
+      <ol class="poule-list">
+        ${pool.fencers.map((f, localIndex) => `
+          <li>
+            <div class="poule-seed">${f.seed}</div>
+            <div>
+              <div class="poule-name">${escHtml(f.name)}</div>
+              <div class="poule-sub">${escHtml(f.club || 'No club shown')}</div>
+            </div>
+            <div class="poule-item-side">
+              <div class="poule-rank">${f.rank ? `#${f.rank}` : 'Unranked'}</div>
+              ${appState.pouleEditMode ? `
+                <select class="poule-move-select" onchange="moveFencerToPoule(${poolIndex}, ${localIndex}, this.value)">
+                  ${pools.map((targetPool, targetPoolIndex) => `
+                    <option value="${targetPoolIndex}" ${targetPoolIndex === poolIndex ? 'selected' : ''}>${escHtml(targetPool.name)}</option>
+                  `).join('')}
+                </select>
+              ` : ``}
+            </div>
+          </li>
+        `).join('')}
+      </ol>
+      <div class="poule-card-footer">${appState.pouleEditMode ? 'Move any fencer using the dropdown at right. Results will reset after each change.' : 'Seeds shown at left, ranking shown at right.'}</div>
+    </div>
+  `).join('');
+
+  container.style.display = 'block';
+  const exportBtn = document.getElementById('export-poules-btn');
+  if (exportBtn) exportBtn.disabled = false;
+  const editBtn = document.getElementById('poule-edit-btn');
+  if (editBtn) {
+    editBtn.disabled = false;
+    editBtn.textContent = appState.pouleEditMode ? '✓ Done editing' : '✏️ Manual override';
+  }
+
+  container.classList.remove('attention');
+  void container.offsetWidth;
+  container.classList.add('attention');
+  container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+
+function initializePouleResults() {
+  const next = {};
+  (appState.poules || []).forEach((pool, pIdx) => {
+    next[pIdx] = pool.fencers.map(f => ({
+      seed: f.seed,
+      name: f.name,
+      club: f.club || '',
+      victories: '',
+      ts: '',
+      tr: '',
+    }));
+  });
+  appState.pouleResults = next;
+}
+
+function numOrZero(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function getPouleStandings(poolIndex) {
+  const pool = (appState.poules || [])[poolIndex];
+  const entries = (appState.pouleResults || {})[poolIndex] || [];
+  if (!pool) return [];
+  const rows = pool.fencers.map((f, idx) => {
+    const entry = entries[idx] || {};
+    const victories = numOrZero(entry.victories);
+    const ts = numOrZero(entry.ts);
+    const tr = numOrZero(entry.tr);
+    const bouts = Math.max(0, (pool.fencers.length || 0) - 1);
+    const victoryPct = bouts > 0 ? (victories / bouts) : 0;
+    const ind = ts - tr;
+    return {
+      poolIndex,
+      poolName: pool.name,
+      localIndex: idx,
+      seed: f.seed,
+      name: f.name,
+      club: f.club || '',
+      rank: f.rank,
+      victories,
+      bouts,
+      victoryPct,
+      ts,
+      tr,
+      ind,
+    };
+  });
+
+  const sorted = [...rows].sort((a, b) => {
+    if (b.victoryPct !== a.victoryPct) return b.victoryPct - a.victoryPct;
+    if (b.ind !== a.ind) return b.ind - a.ind;
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.seed - b.seed;
+  });
+  sorted.forEach((row, idx) => row.place = idx + 1);
+  const byLocal = new Map(sorted.map(r => [r.localIndex, r]));
+  return rows.map(r => byLocal.get(r.localIndex));
+}
+
+function updatePouleResult(poolIndex, localIndex, field, value) {
+  if (!appState.pouleResults[poolIndex] || !appState.pouleResults[poolIndex][localIndex]) return;
+  const cleaned = String(value).replace(/[^0-9-]/g, '');
+  appState.pouleResults[poolIndex][localIndex][field] = cleaned;
+  renderPouleResultsEditor();
+  if (appState.showPoolResultsTable) renderPoolResultsTable();
+  if (appState.deTableau) generateDETableau(true);
+}
+
+function renderPouleResultsEditor() {
+  const container = document.getElementById('poule-results-container');
+  const grid = document.getElementById('poule-results-grid');
+  const summary = document.getElementById('poule-results-summary');
+  const pools = appState.poules || [];
+  if (!pools.length) {
+    container.style.display = 'none';
+    return;
+  }
+
+  summary.innerHTML = 'Enter poule results below. Placings are calculated automatically using victory percentage, then indicator (TS-TR), then TS, then original seed.';
+
+  grid.innerHTML = pools.map((pool, pIdx) => {
+    const standings = getPouleStandings(pIdx);
+    return `
+      <div class="poule-results-card">
+        <div class="card-head">
+          <span>${escHtml(pool.name)}</span>
+          <span class="card-sub">${pool.fencers.length} fencers</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="poule-results-table">
+            <thead>
+              <tr>
+                <th class="num">Seed</th>
+                <th>Name</th>
+                <th class="num">V</th>
+                <th class="num">TS</th>
+                <th class="num">TR</th>
+                <th class="num">Ind</th>
+                <th class="num">Place</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${standings.map((row, idx) => `
+                <tr>
+                  <td class="num">${row.seed}</td>
+                  <td>
+                    <div>${escHtml(row.name)}</div>
+                    <div class="mini-muted">${escHtml(row.club || 'No club shown')}</div>
+                  </td>
+                  <td class="num"><input inputmode="numeric" value="${escHtml(String(appState.pouleResults[pIdx][idx].victories || ''))}" onchange="updatePouleResult(${pIdx}, ${idx}, 'victories', this.value)"></td>
+                  <td class="num"><input inputmode="numeric" value="${escHtml(String(appState.pouleResults[pIdx][idx].ts || ''))}" onchange="updatePouleResult(${pIdx}, ${idx}, 'ts', this.value)"></td>
+                  <td class="num"><input inputmode="numeric" value="${escHtml(String(appState.pouleResults[pIdx][idx].tr || ''))}" onchange="updatePouleResult(${pIdx}, ${idx}, 'tr', this.value)"></td>
+                  <td class="num">${row.ind}</td>
+                  <td class="num"><span class="place-pill">${row.place}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }).join('');
+
+  container.style.display = 'block';
+  const deBtn = document.getElementById('de-btn');
+  if (deBtn) deBtn.disabled = false;
+  const poolResultsBtn = document.getElementById('pool-results-btn');
+  if (poolResultsBtn) poolResultsBtn.disabled = false;
+  if (appState.showPoolResultsTable) renderPoolResultsTable();
+}
+
+
+function buildPoolResultsPrintHtml() {
+  const rows = getOverallDESeeding();
+  const meta = appState.meta || {};
+  const title = `${meta.catLabel || ''} ${meta.eventLabel || `${meta.genLabel || ''} ${meta.weaponLabel || ''}`}`.trim();
+  const generatedAt = new Date().toLocaleString();
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escHtml(getCompetitionHeading())} — Poule Results</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; color: #111; background: #fff; }
+  .page { width: 210mm; min-height: 297mm; padding: 10mm 10mm 12mm; }
+  .sheet-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+    align-items: start;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #000;
+  }
+  .sheet-event { font-size: 18px; font-weight: 700; line-height: 1.1; margin-bottom: 2px; }
+  .sheet-event-date { font-size: 11px; color: #333; margin-bottom: 4px; }
+  .title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #222; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(110px, 1fr));
+    gap: 4px 8px;
+    font-size: 10.5px;
+    margin-top: 6px;
+  }
+  .meta-line { border: 1px solid #666; min-height: 18px; padding: 3px 5px; }
+  .sheet-badge { border: 2px solid #000; padding: 8px 12px 7px; min-width: 38mm; text-align: center; }
+  .sheet-badge-title { font-size: 16px; font-weight: 700; line-height: 1; }
+  .sheet-badge-sub { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8px; border: 2px solid #000; }
+  th, td { border: 1px solid #000; padding: 5px 6px; font-size: 10.5px; vertical-align: middle; }
+  th { background: #efefef; text-transform: uppercase; letter-spacing: 0.03em; font-size: 9.5px; }
+  .num { text-align: center; width: 12mm; }
+  .place { width: 12mm; text-align: center; }
+  .name-cell { text-align: left; }
+  .name-main { font-weight: 700; font-size: 10.8px; }
+  .name-sub { font-size: 8.8px; color: #333; margin-top: 1px; }
+  .print-note { margin-top: 6px; font-size: 9px; color: #444; }
+  @page { size: A4 portrait; margin: 0; }
+  @media print { body { background: #fff; } }
+</style>
+</head>
+<body>
+  <section class="page">
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-event">${escHtml(getCompetitionHeading())}</div>
+        ${getCompetitionDateLine() ? `<div class="sheet-event-date">${escHtml(getCompetitionDateLine())}</div>` : ``}
+        <div class="title">${escHtml(title || 'Fencing Competition')}</div>
+        <div class="meta-grid">
+          <div class="meta-line"><strong>Stage:</strong> Poule results</div>
+          <div class="meta-line"><strong>Generated:</strong> ${escHtml(generatedAt)}</div>
+          <div class="meta-line"><strong>Entrants:</strong> ${escHtml(String(rows.length))}</div>
+          <div class="meta-line"><strong>Tie-breaks:</strong> Place, V/M, Ind, TS, seed</div>
+          <div class="meta-line"><strong>Date:</strong> </div>
+          <div class="meta-line"><strong>Referee:</strong> </div>
+        </div>
+      </div>
+      <div class="sheet-badge">
+        <div class="sheet-badge-title">DE Seeding</div>
+        <div class="sheet-badge-sub">${escHtml(String(rows.length))} fencers</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="place">Place</th>
+          <th>Name</th>
+          <th class="num">V</th>
+          <th class="num">M</th>
+          <th class="num">V/M</th>
+          <th class="num">TS</th>
+          <th class="num">TR</th>
+          <th class="num">Ind</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(row => `
+          <tr>
+            <td class="place">${row.deSeed}</td>
+            <td class="name-cell">
+              <div class="name-main">${escHtml(row.name)}</div>
+              <div class="name-sub">${escHtml(row.club || 'No club shown')} · ${escHtml(row.poolName)}</div>
+            </td>
+            <td class="num">${row.victories}</td>
+            <td class="num">${row.bouts}</td>
+            <td class="num">${row.bouts ? row.victoryPct.toFixed(3) : '0.000'}</td>
+            <td class="num">${row.ts}</td>
+            <td class="num">${row.tr}</td>
+            <td class="num">${row.ind}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+
+    <div class="print-note">Predicted poule results / DE seeding sheet only. Check against official competition software before publication.</div>
+  </section>
+</body>
+</html>`;
+}
+
+function printPoolResultsSheet() {
+  if (!appState.poules || !appState.poules.length) {
+    showError('Generate poules and poule results first.');
+    return;
+  }
+  const html = buildPoolResultsPrintHtml();
+  const win = window.open('', '_blank');
+  if (!win) {
+    showError('Your browser blocked the print window. Please allow pop-ups for this file and try again.');
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => {
+    try { win.print(); } catch (_) {}
+  }, 200);
+}
+
+function showPoolResultsTable() {
+  appState.showPoolResultsTable = true;
+  renderPoolResultsTable();
+  const container = document.getElementById('pool-results-table-container');
+  if (container) {
+    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function renderPoolResultsTable() {
+  const container = document.getElementById('pool-results-table-container');
+  const tbody = document.getElementById('pool-results-table-body');
+  const summary = document.getElementById('pool-results-table-summary');
+  if (!appState.poules || !appState.poules.length || !appState.showPoolResultsTable) {
+    container.style.display = 'none';
+    return;
+  }
+
+  const rows = getOverallDESeeding();
+  summary.innerHTML = 'Overall pool ranking, using the same order used for DE seeding: place, then victory percentage, indicator, TS, and original seed.';
+  tbody.innerHTML = rows.map(row => `
+    <tr>
+      <td>${row.deSeed}</td>
+      <td>
+        <div>${escHtml(row.name)}</div>
+        <div class="mini-muted">${escHtml(row.club || 'No club shown')} · ${escHtml(row.poolName)}</div>
+      </td>
+      <td class="num">${row.victories}</td>
+      <td class="num">${row.bouts}</td>
+      <td class="num">${row.bouts ? row.victoryPct.toFixed(3) : '0.000'}</td>
+      <td class="num">${row.ts}</td>
+      <td class="num">${row.tr}</td>
+      <td class="num">${row.ind}</td>
+    </tr>
+  `).join('');
+  container.style.display = 'block';
+  const printBtn = document.getElementById('print-pool-results-btn');
+  if (printBtn) printBtn.disabled = false;
+}
+
+function getOverallDESeeding() {
+  const all = [];
+  (appState.poules || []).forEach((pool, pIdx) => {
+    getPouleStandings(pIdx).forEach(row => all.push(row));
+  });
+  return all.sort((a, b) => {
+    if (a.place !== b.place) return a.place - b.place;
+    if (b.victoryPct !== a.victoryPct) return b.victoryPct - a.victoryPct;
+    if (b.ind !== a.ind) return b.ind - a.ind;
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.seed - b.seed;
+  }).map((row, idx) => ({ ...row, deSeed: idx + 1 }));
+}
+
+function nextPowerOfTwo(n) {
+  let p = 1;
+  while (p < n) p *= 2;
+  return p;
+}
+
+function buildSeedOrder(size) {
+  if (size === 1) return [1];
+  const prev = buildSeedOrder(size / 2);
+  const out = [];
+  prev.forEach(seed => {
+    out.push(seed);
+    out.push(size + 1 - seed);
+  });
+  return out;
+}
+
+function getRoundTitle(roundSize, isFinal) {
+  if (isFinal) return 'Final';
+  if (roundSize === 4) return 'Semi-finals';
+  if (roundSize === 8) return 'Table of 8';
+  if (roundSize === 16) return 'Table of 16';
+  if (roundSize === 32) return 'Table of 32';
+  if (roundSize === 64) return 'Table of 64';
+  return `Table of ${roundSize}`;
+}
+
+function renderDETableau() {
+  // DE tableaus are now opened as printable pages in a new tab.
+}
+
+function generateDETableau(silent = false) {
+  if (!appState.poules || !appState.poules.length) {
+    showError('Predict poules first, then generate the DE tableau.');
+    return;
+  }
+  clearError();
+  const seeding = getOverallDESeeding();
+  const qualified = seeding.length;
+  const size = nextPowerOfTwo(Math.max(2, qualified));
+  const positions = buildSeedOrder(size);
+  const slotMap = new Map();
+  positions.forEach((seed, idx) => {
+    const entrant = seeding.find(s => s.deSeed === seed) || null;
+    slotMap.set(idx, entrant);
+  });
+
+  const rounds = [];
+  let currentSize = size;
+  let currentSlots = Array.from({ length: size }, (_, idx) => slotMap.get(idx) || null);
+  while (currentSize >= 2) {
+    const matches = [];
+    for (let i = 0; i < currentSlots.length; i += 2) {
+      const a = currentSlots[i];
+      const b = currentSlots[i + 1];
+      matches.push({ slots: [a, b] });
+    }
+    rounds.push({
+      title: getRoundTitle(currentSize, currentSize === 2),
+      matches,
+    });
+    const nextSlots = matches.map((match, idx) => ({ placeholder: rounds.length === 1 ? `Winner of bout ${idx + 1}` : `Winner ${idx + 1}` }));
+    currentSlots = nextSlots;
+    currentSize = currentSize / 2;
+  }
+
+  appState.deTableau = { qualified, size, rounds };
+  if (!silent) {
+    const html = buildDETableauPrintHtml();
+    const win = window.open('', '_blank');
+    if (!win) {
+      showError('Your browser blocked the tableau window. Please allow pop-ups for this file and try again.');
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+  }
+  const btn = document.getElementById('de-btn');
+  if (btn) btn.disabled = false;
+}
+
+function extractEntrantsFromTable(doc) {
+  const tables = Array.from(doc.querySelectorAll('table'));
+  for (const table of tables) {
+    const rows = Array.from(table.querySelectorAll('tr'));
+    if (!rows.length) continue;
+    const headers = Array.from(rows[0].querySelectorAll('th,td')).map(c => c.textContent.trim().toLowerCase());
+    const nameIdx = headers.findIndex(h => /name|entrant|fencer|athlete/.test(h));
+    const clubIdx = headers.findIndex(h => /club|organisation|organization/.test(h));
+    if (nameIdx === -1) continue;
+    const entrants = [];
+    for (const row of rows.slice(1)) {
+      const cells = Array.from(row.querySelectorAll('td'));
+      if (!cells.length || cells.length <= nameIdx) continue;
+      const name = cells[nameIdx]?.textContent.trim() || '';
+      const club = clubIdx >= 0 ? (cells[clubIdx]?.textContent.trim() || '') : '';
+      if (name) entrants.push({ name, club });
+    }
+    if (entrants.length) return entrants;
+  }
+  return [];
+}
+
+function scanObjectForEntrants(node, out, seen) {
+  if (!node || typeof node !== 'object') return;
+  if (seen.has(node)) return;
+  seen.add(node);
+
+  if (Array.isArray(node)) {
+    node.forEach(item => scanObjectForEntrants(item, out, seen));
+    return;
+  }
+
+  const fullName = node.full_name || node.fullName || node.name || node.display_name || node.displayName || node.entrant_name || node.competitor_name;
+  const firstName = node.first_name || node.firstName || node.given_name || node.givenName;
+  const lastName = node.last_name || node.lastName || node.family_name || node.familyName || node.surname;
+  const club = node.club || node.club_name || node.clubName || node.organisation || node.organization || node.organisation_name || node.organization_name || node.affiliated_club;
+  const name = fullName || [firstName, lastName].filter(Boolean).join(' ').trim();
+  if (name && (club || lastName || fullName) && !/^https?:/i.test(name)) {
+    out.push({ name, club: normalizeClub(club || '') });
+  }
+
+  Object.values(node).forEach(value => scanObjectForEntrants(value, out, seen));
+}
+
+function extractEntrantsFromScripts(doc, html) {
+  const found = [];
+  const seen = new Set();
+  const scripts = Array.from(doc.querySelectorAll('script'));
+  for (const script of scripts) {
+    const txt = (script.textContent || '').trim();
+    if (!txt) continue;
+    const candidates = [];
+    if (script.type && script.type.includes('json') && (txt.startsWith('{') || txt.startsWith('['))) {
+      candidates.push(txt);
+    }
+    const patterns = [
+      /__NEXT_DATA__\s*=\s*(\{[\s\S]*\})\s*;?/,
+      /__INITIAL_STATE__\s*=\s*(\{[\s\S]*\})\s*;?/,
+      /window\.__data\s*=\s*(\{[\s\S]*\})\s*;?/i,
+    ];
+    patterns.forEach(re => {
+      const m = txt.match(re);
+      if (m) candidates.push(m[1]);
+    });
+    for (const candidate of candidates) {
+      try {
+        const obj = JSON.parse(candidate);
+        scanObjectForEntrants(obj, found, seen);
+      } catch (_) {}
+    }
+  }
+
+  const dedup = [];
+  const keys = new Set();
+  found.forEach(e => {
+    const key = `${normalizeNameKey(e.name)}|${normalizeClub(e.club)}`;
+    if (!normalizeNameKey(e.name) || keys.has(key)) return;
+    keys.add(key);
+    dedup.push({ name: e.name, club: normalizeClub(e.club) });
+  });
+  return dedup;
+}
+
+function parseSport80Entrants(html) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+  let entrants = extractEntrantsFromTable(doc);
+  if (entrants.length) return entrants;
+  entrants = extractEntrantsFromScripts(doc, html);
+  return entrants;
+}
+
+async function importSport80Entries() {
+  const url = document.getElementById('sport80-url').value.trim();
+  if (!url) {
+    showError('Paste a Sport80 entries URL first.');
+    return;
+  }
+  clearError();
+  setStatus('<div class="spinner"></div> Importing entrant list from Sport80…');
+  try {
+    const html = await fetchTextWithFallbacks(url);
+    const entrants = parseSport80Entrants(html);
+    if (!entrants.length) {
+      throw new Error('Could not extract entrants from that Sport80 page. Try copying the list manually, or paste names/clubs on alternating lines.');
+    }
+    document.getElementById('entrants').value = entrants.map(e => `${e.name}\n${e.club || ''}`).join('\n');
+    setStatus(`Imported ${entrants.length} entrants from Sport80.`);
+  } catch (err) {
+    showError(`Import error: ${err.message}`);
+    setStatus('');
+  }
+}
+
+function updateBandDisplay(gender, weapon) {
+  const weaponLabel = { sabre: 'Sabre', foil: 'Foil', epee: 'Épée' }[weapon];
+  const genLabel = gender === 'mens' ? "Men's" : "Women's";
+  const [b10, b6, b3, b1] = getBands(gender, weapon);
+
+  document.querySelector('.band-tile.band-10 .band-label').textContent = `Rank 1–${b10}`;
+  document.querySelector('.band-tile.band-6 .band-label').textContent  = `Rank ${b10+1}–${b6}`;
+  document.querySelector('.band-tile.band-3 .band-label').textContent  = `Rank ${b6+1}–${b3}`;
+  document.querySelector('.band-tile.band-1 .band-label').textContent  = `Rank ${b3+1}–${b1}`;
+  document.getElementById('ref-10').textContent = `1–${b10}`;
+  document.getElementById('ref-6').textContent  = `${b10+1}–${b6}`;
+  document.getElementById('ref-3').textContent  = `${b6+1}–${b3}`;
+  document.getElementById('ref-1').textContent  = `${b3+1}–${b1}`;
+  document.getElementById('ref-0').textContent  = `>${b1} / unranked`;
+  document.getElementById('ref-title').textContent = `NIF Bands — ${genLabel} ${weaponLabel} (V1.33)`;
+  document.getElementById('bands-note').textContent = 'Source: BF Ranking Schemes V1.33, §7.5';
+}
+
+// ── MAIN CALCULATE FUNCTION ──────────────────────────────────────
+async function calculate() {
+  const category = document.getElementById('category').value;
+  if (category !== 'senior') {
+    showError('Version 1.0 currently supports Senior competitions only.');
+    return;
+  }
+  const { gender, weapon } = getSelectedEventParts();
+  const rawNames = document.getElementById('entrants').value;
+  const competitionName = (document.getElementById('competition-name').value || '').trim();
+  const competitionDate = document.getElementById('competition-date').value || '';
+
+  const { entrants, warning } = parseEntrants(rawNames);
+
+  if (entrants.length === 0) {
+    showError('Please enter at least one entrant name.');
+    return;
+  }
+
+  const btn = document.getElementById('calc-btn');
+  const originalBtnHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Fetching rankings…';
+  document.getElementById('status').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  clearError();
+  clearWarning();
+  hideResults();
+
+  try {
+    const seedingTargetDate = getMostRecentMonthStartDate();
+    const targetAssignmentDate = getNifAssignmentDate(competitionDate);
+
+    setStatus('<div class="spinner"></div><div><strong>Fetching rankings from BF website…</strong><br><span style="font-weight:400;opacity:0.9">This can take a few seconds.</span></div>');
+
+    let liveData, nifData;
+    if (seedingTargetDate === targetAssignmentDate) {
+      // Same snapshot for both — one fetch is enough
+      liveData = await fetchRankings(category, gender, weapon, { targetCalcDate: seedingTargetDate });
+      nifData = liveData;
+    } else {
+      // Different snapshots — fetch both in parallel
+      [liveData, nifData] = await Promise.all([
+        fetchRankings(category, gender, weapon, { targetCalcDate: seedingTargetDate }),
+        fetchRankings(category, gender, weapon, { targetCalcDate: targetAssignmentDate }),
+      ]);
+    }
+
+    appState.parseWarning = warning || '';
+
+    btn.innerHTML = '<div class="spinner"></div> Matching names…';
+    setStatus('<div class="spinner"></div><div><strong>Matching entrant names…</strong><br><span style="font-weight:400;opacity:0.9">Almost there.</span></div>');
+
+    const results = entrants.map((entrant, i) => {
+      const nifMatch = matchName(entrant.name, nifData.rankings);
+      const liveMatch = matchName(entrant.name, liveData.rankings);
+
+      let rank = null;
+      let matchedKey = null;
+      let nifRank = null;
+      let nifMatchedKey = null;
+      let possibleMatches = null;
+
+      if (nifMatch) {
+        if (nifMatch.possible) {
+          possibleMatches = nifMatch.matches.map(m => ({
+            ...m,
+            liveRank: liveData.rankings.get(normalizeNameKey(m.key)) ?? m.rank ?? null,
+            nifRank: m.rank ?? null,
+          }));
+        } else {
+          nifRank = nifMatch.rank;
+          nifMatchedKey = nifMatch.key;
+          matchedKey = nifMatch.key;
+          rank = liveData.rankings.get(normalizeNameKey(nifMatch.key)) ?? nifMatch.rank ?? null;
+        }
+      } else if (liveMatch) {
+        if (liveMatch.possible) {
+          possibleMatches = liveMatch.matches.map(m => ({
+            ...m,
+            liveRank: m.rank ?? null,
+            nifRank: nifData.rankings.get(normalizeNameKey(m.key)) ?? null,
+          }));
+        } else {
+          rank = liveMatch.rank;
+          matchedKey = liveMatch.key;
+          nifRank = nifData.rankings.get(normalizeNameKey(liveMatch.key)) ?? null;
+          nifMatchedKey = nifRank ? liveMatch.key : null;
+        }
+      }
+
+      return {
+        originalIndex: i,
+        name: entrant.name,
+        club: entrant.club,
+        isJunk: !!entrant.isJunk,
+        matchedKey,
+        rank,
+        nifMatchedKey,
+        nifRank,
+        possibleMatches,
+        selectedCandidateIndex: null,
+      };
+    });
+
+    const infoBar = document.getElementById('ranking-info');
+    const weaponLabel = { sabre: 'Sabre', foil: 'Foil', epee: 'Épée' }[weapon];
+    const eventLabel = ({
+      mens_sabre: "Men's / Mixed Sabre",
+      mens_foil: "Men's / Mixed Foil",
+      mens_epee: "Men's / Mixed Épée",
+      womens_sabre: "Women's Sabre",
+      womens_foil: "Women's Foil",
+      womens_epee: "Women's Épée"
+    })[`${gender}_${weapon}`] || `${gender === 'mens' ? "Men's / Mixed" : "Women's"} ${weaponLabel}`;
+    const catLabel = category.charAt(0).toUpperCase() + category.slice(1);
+    const genLabel = gender === 'mens' ? "Men's" : "Women's";
+    const nifLine = `NIF snapshot: <strong>${nifData.calculationDate || targetAssignmentDate}</strong>${competitionDate ? ` for competition date <strong>${competitionDate}</strong>` : ' (latest assignment-date snapshot)'}${nifData.sourceUrl ? ` · <a href="${nifData.sourceUrl}" target="_blank">View source</a>` : ''}`;
+
+    infoBar.innerHTML = `
+      📊 Seeding: <strong>${catLabel} ${eventLabel}</strong> official month-start ranking
+      ${liveData.lastUpdate ? `· Last updated: <strong>${liveData.lastUpdate}</strong>` : ''}
+      · ${liveData.rankings.size} fencers ranked
+      ${liveData.sourceUrl ? `· <a href="${liveData.sourceUrl}" target="_blank">View source</a>` : ''}
+      <br>
+      🧮 ${nifLine}
+    `;
+    infoBar.style.display = 'block';
+
+    updateBandDisplay(gender, weapon);
+
+    appState = {
+      results,
+      sortKey: 'default',
+      sortDir: 'asc',
+      gender,
+      weapon,
+      meta: { lastUpdate: liveData.lastUpdate, catLabel, genLabel, weaponLabel, eventLabel },
+      poules: null,
+      pouleResults: {},
+      deTableau: null,
+      showPoolResultsTable: false,
+      seedMap: new Map(),
+      parseWarning: warning || '',
+      pouleOverrideCount: null,
+      manualSeeds: {},
+      competitionName,
+      competitionDate,
+      nifCalculationDate: nifData.calculationDate || targetAssignmentDate || '',
+      nifSourceUrl: nifData.sourceUrl || '',
+      nifLastUpdate: nifData.lastUpdate || '',
+      nifRankings: nifData.rankings || null,
+    };
+
+    if (appState.parseWarning) showWarning(appState.parseWarning);
+    renderResults();
+    document.getElementById('poules-btn').disabled = false;
+    highlightPoulesButton();
+    const exportBtn = document.getElementById('export-poules-btn');
+    if (exportBtn) exportBtn.disabled = true;
+    setStatus('');
+  } catch (err) {
+    showError(`Error: ${err.message}`);
+    setStatus('');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalBtnHtml;
+  }
+}
+
+// ── COPY RESULTS ─────────────────────────────────────────────────
+
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function setStatus(html) {
+  const el = document.getElementById('status');
+  el.innerHTML = html;
+  el.classList.toggle('active', !!html);
+}
+function showError(msg) {
+  document.getElementById('error-box').innerHTML = `<div class="error-msg">${escHtml(msg)}</div>`;
+}
+function clearError() {
+  document.getElementById('error-box').innerHTML = '';
+}
+function showWarning(msg) {
+  document.getElementById('warning-box').innerHTML = `<div class="warning-msg">${escHtml(msg)}</div>`;
+}
+function clearWarning() {
+  document.getElementById('warning-box').innerHTML = '';
+}
+function hideResults() {
+  document.getElementById('nif-summary').style.display = 'none';
+  document.getElementById('results-container').style.display = 'none';
+  const competitionHeading = document.getElementById('competition-heading');
+  if (competitionHeading) { competitionHeading.style.display = 'none'; competitionHeading.innerHTML = ''; }
+  document.getElementById('ranking-info').style.display = 'none';
+  document.getElementById('poules-container').style.display = 'none';
+  appState.pouleEditMode = false;
+  appState.hasManualPouleEdits = false;
+  document.getElementById('poule-results-container').style.display = 'none';
+  document.getElementById('pool-results-table-container').style.display = 'none';
+  document.getElementById('placeholder').style.display = 'block';
+
+  appState.parseWarning = '';
+  clearWarning();
+  document.getElementById('results-tbody').innerHTML = '';
+  document.getElementById('poules-grid').innerHTML = '';
+  const layoutOptions = document.getElementById('poule-layout-options');
+  if (layoutOptions) layoutOptions.innerHTML = '';
+  document.getElementById('poule-results-grid').innerHTML = '';
+  document.getElementById('pool-results-table-body').innerHTML = '';
+  document.getElementById('poules-summary').innerHTML = '';
+  document.getElementById('poule-results-summary').innerHTML = '';
+  document.getElementById('pool-results-table-summary').innerHTML = '';
+
+  const btn = document.getElementById('poules-btn');
+  if (btn) btn.disabled = true;
+  const exportBtn = document.getElementById('export-poules-btn');
+  if (exportBtn) exportBtn.disabled = true;
+  const poolResultsBtn = document.getElementById('pool-results-btn');
+  if (poolResultsBtn) poolResultsBtn.disabled = true;
+  const deBtn = document.getElementById('de-btn');
+  if (deBtn) deBtn.disabled = true;
+
+  appState.poules = null;
+  appState.pouleResults = {};
+  appState.deTableau = null;
+  appState.showPoolResultsTable = false;
+  appState.manualSeeds = {};
+  appState.nifCalculationDate = '';
+  appState.nifSourceUrl = '';
+  appState.nifLastUpdate = '';
+  appState.nifRankings = null;
+  appState.competitionName = '';
+  window._lastResults = null;
+}
+function escHtml(str) {
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function toTitleCase(str) {
+  return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
+
+
+
+function openNifHelp() {
+  const modal = document.getElementById('nif-help-modal');
+  if (!modal) return;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeNifHelp() {
+  const modal = document.getElementById('nif-help-modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function openPoulesHelp() {
+  const modal = document.getElementById('poules-help-modal');
+  if (!modal) return;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closePoulesHelp() {
+  const modal = document.getElementById('poules-help-modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  ['category', 'event'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('change', () => {
+        const { gender, weapon } = getSelectedEventParts();
+        updateBandDisplay(gender, weapon);
+      });
+    }
+  });
+
+  const { gender, weapon } = getSelectedEventParts();
+  updateBandDisplay(gender, weapon);
+
+  const nifHelpBtn = document.getElementById('nif-help-btn');
+  if (nifHelpBtn) {
+    nifHelpBtn.addEventListener('click', openNifHelp);
+  }
+
+  const nifHelpBtnSummary = document.getElementById('nif-help-btn-summary');
+  if (nifHelpBtnSummary) {
+    nifHelpBtnSummary.addEventListener('click', openNifHelp);
+  }
+
+  const nifHelpClose = document.getElementById('nif-help-close');
+  if (nifHelpClose) {
+    nifHelpClose.addEventListener('click', closeNifHelp);
+  }
+
+  const nifHelpModal = document.getElementById('nif-help-modal');
+  if (nifHelpModal) {
+    nifHelpModal.addEventListener('click', (e) => {
+      if (e.target === nifHelpModal) closeNifHelp();
+    });
+  }
+
+  const poulesHelpBtn = document.getElementById('poules-help-btn');
+  if (poulesHelpBtn) {
+    poulesHelpBtn.addEventListener('click', openPoulesHelp);
+  }
+
+  const poulesHelpClose = document.getElementById('poules-help-close');
+  if (poulesHelpClose) {
+    poulesHelpClose.addEventListener('click', closePoulesHelp);
+  }
+
+  const poulesHelpModal = document.getElementById('poules-help-modal');
+  if (poulesHelpModal) {
+    poulesHelpModal.addEventListener('click', (e) => {
+      if (e.target === poulesHelpModal) closePoulesHelp();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeNifHelp();
+      closePoulesHelp();
+    }
+  });
+const entrantsEl = document.getElementById('entrants');
+  if (entrantsEl) {
+    entrantsEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') e.stopPropagation();
+    });
+  }
+});
+
+// Trigger attention pulse when Predict Poules becomes enabled
+function highlightPoulesButton() {
+  const btn = document.getElementById('poules-btn');
+  if (!btn || btn.disabled) return;
+  btn.classList.remove('attention');
+  void btn.offsetWidth;
+  btn.classList.add('attention');
+}
+
+</script>
+
+</body>
+</html>
