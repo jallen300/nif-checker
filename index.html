@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BF NIF Calculator v11</title>
+<title>BF NIF Calculator v15p11</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -988,7 +988,7 @@
 <header>
   <div class="logo">
     🤺 NIF Calculator
-    <span class="logo-badge">BF v11</span>
+    <span class="logo-badge">v15p11</span>
   </div>
   <div class="header-note">Hobby project · Not an official British Fencing tool</div>
 </header>
@@ -1002,16 +1002,16 @@
 
         <label for="category">Age Category</label>
         <select id="category">
-          <option value="senior">Senior</option>
-          <option value="junior" disabled>Junior (not yet supported)</option>
-          <option value="cadet" disabled>Cadet (not yet supported)</option>
-          <option value="intermediate" disabled>Intermediate (not yet supported)</option>
+          <option value="senior" selected="selected">Senior</option>
+          <option value="junior" disabled="disabled">Junior (not yet supported)</option>
+          <option value="cadet" disabled="disabled">Cadet (not yet supported)</option>
+          <option value="intermediate" disabled="disabled">Intermediate (not yet supported)</option>
         </select>
         <div class="hint">Currently supported: Senior competitions only.</div>
 
         <label for="event">Event</label>
         <select id="event">
-          <option value="mens_sabre">Men's / Mixed Sabre</option>
+          <option value="mens_sabre" selected="selected">Men's / Mixed Sabre</option>
           <option value="mens_foil">Men's / Mixed Foil</option>
           <option value="mens_epee">Men's / Mixed Épée</option>
           <option value="womens_sabre">Women's Sabre</option>
@@ -1027,7 +1027,18 @@
 
 
         <label for="entrants">Entrants</label>
-        <textarea id="entrants" placeholder="Paste one name per line, or paste names and clubs copied from Sport80. Blank lines will be ignored.&#10;&#10;Example (names only):&#10;Fencer One&#10;Fencer Two&#10;Fencer Three&#10;&#10;Example (alternating name / club):&#10;Fencer One&#10;Example Fencing Club&#10;Fencer Two&#10;Another Fencing Club"></textarea>
+        <textarea id="entrants" placeholder="Paste one name per line, or paste names and clubs copied from Sport80. Blank lines will be ignored.
+
+Example (names only):
+Fencer One
+Fencer Two
+Fencer Three
+
+Example (alternating name / club):
+Fencer One
+Example Fencing Club
+Fencer Two
+Another Fencing Club"></textarea>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button class="btn btn-primary" id="calc-btn" onclick="calculate()">
@@ -1048,7 +1059,9 @@
       <div class="bands-ref-row"><span>Rank <span id="ref-3">41–100</span></span><span class="bands-ref-nif" style="color:#58d68d">NIF 3</span></div>
       <div class="bands-ref-row"><span>Rank <span id="ref-1">101–210</span></span><span class="bands-ref-nif" style="color:#aab7c4">NIF 1</span></div>
       <div class="bands-ref-row"><span><span id="ref-0">&gt;210 / unranked</span></span><span class="bands-ref-nif" style="color:#566573">NIF 0</span></div>
-      <div id="bands-note" style="font-size:10px;color:var(--grey);margin-top:8px;">Men's Sabre uses a custom override based on the latest BF rankings page colour bands, which differs from BF Ranking Schemes V1.33, §7.5.</div>
+      <div id="bands-note" style="font-size:10px;color:var(--grey);margin-top:8px;">Men's
+ Sabre uses a custom override based on the latest BF rankings page 
+colour bands, which differs from BF Ranking Schemes V1.33, §7.5.</div>
     </div>
   </div>
 
@@ -1120,8 +1133,8 @@
         <div class="panel-header">
           <span class="dot"></span>Predicted Poules
           <span style="margin-left:auto;display:flex;align-items:center;gap:8px;">
-            <button class="btn btn-secondary" id="poule-edit-btn" onclick="togglePouleEditMode()" disabled>✏️ Manual override</button>
-            <button class="btn btn-secondary" id="export-poules-btn" onclick="exportPoulesSheet()" disabled>Export Poule Sheets</button>
+            <button class="btn btn-secondary" id="poule-edit-btn" onclick="togglePouleEditMode()" disabled="disabled">✏️ Manual override</button>
+            <button class="btn btn-secondary" id="export-poules-btn" onclick="exportPoulesSheet()" disabled="disabled">Export Poule Sheets</button>
             <button class="info-btn" type="button" id="poules-help-btn">ⓘ How this works</button>
           </span>
         </div>
@@ -1139,10 +1152,10 @@
           <div id="poule-results-summary" class="poules-summary"></div>
           <div id="poule-results-grid" class="poule-results-grid"></div>
           <div class="de-action-row">
-            <button class="btn btn-secondary" id="pool-results-btn" onclick="showPoolResultsTable()" disabled>
+            <button class="btn btn-secondary" id="pool-results-btn" onclick="showPoolResultsTable()" disabled="disabled">
               📋 Generate Poule Results Sheet
             </button>
-            <button class="btn btn-secondary" id="de-btn" onclick="generateDETableau()" disabled>
+            <button class="btn btn-secondary" id="de-btn" onclick="generateDETableau()" disabled="disabled">
               🏁 Generate DE Tableau
             </button>
           </div>
@@ -1154,7 +1167,7 @@
       <div class="panel">
         <div class="panel-header"><span class="dot"></span>Pool Results Table
           <span style="margin-left:auto;display:flex;align-items:center;gap:8px;">
-            <button class="btn btn-secondary" id="print-pool-results-btn" onclick="printPoolResultsSheet()" disabled>🖨️ Print sheet</button>
+            <button class="btn btn-secondary" id="print-pool-results-btn" onclick="printPoolResultsSheet()" disabled="disabled">🖨️ Print sheet</button>
           </span>
         </div>
         <div class="panel-body">
@@ -1201,15 +1214,25 @@
       </div>
       <div class="help-block">
         <h4>Ranking and NIF calculations</h4>
-        <div>The app uses the most recent official month-start BF ranking page for seeding, not the separate live ranking links. NIF is determined from the official rankings only four times per year (1 Sep, 1 Dec, 1 Mar, 1 Jun) and remains fixed for the following three months. Because rankings can change between those dates, a fencer’s NIF band may differ from their current ranking.</div>
+        <div>The app uses the most recent official month-start BF 
+ranking page for seeding, not the separate live ranking links. NIF is 
+determined from the official rankings only four times per year (1 Sep, 1
+ Dec, 1 Mar, 1 Jun) and remains fixed for the following three months. 
+Because rankings can change between those dates, a fencer’s NIF band may
+ differ from their current ranking.</div>
       </div>
       <div class="help-block">
         <h4>Competition date</h4>
-        <div>If you enter a competition date, the app tries to use the most recent NIF assignment-date ranking snapshot for NIF calculation: 1 Sep, 1 Dec, 1 Mar, or 1 Jun.</div>
+        <div>If you enter a competition date, the app tries to use the 
+most recent NIF assignment-date ranking snapshot for NIF calculation: 1 
+Sep, 1 Dec, 1 Mar, or 1 Jun.</div>
       </div>
       <div class="help-block">
         <h4>No date entered</h4>
-        <div>If you leave the competition date blank, the app assumes the competition is upcoming and uses the latest NIF assignment-date snapshot for NIF, while still using the most recent official month-start ranking page for seeding.</div>
+        <div>If you leave the competition date blank, the app assumes 
+the competition is upcoming and uses the latest NIF assignment-date 
+snapshot for NIF, while still using the most recent official month-start
+ ranking page for seeding.</div>
       </div>
       <div class="help-block">
         <h4>Override Seed</h4>
@@ -1217,7 +1240,10 @@
       </div>
       <div class="help-block">
         <h4>Important note</h4>
-        <div>This is a hobby project, not an official British Fencing tool. Version 1.0 is designed for Senior competitions only. It is intended to help planning, but official competition software and published BF data remain the source of truth.</div>
+        <div>This is a hobby project, not an official British Fencing 
+tool. Version 1.0 is designed for Senior competitions only. It is 
+intended to help planning, but official competition software and 
+published BF data remain the source of truth.</div>
       </div>
     </div>
   </div>
@@ -1232,15 +1258,22 @@
     <div class="modal-body">
       <div class="help-block">
         <h4>Seeding</h4>
-        <div>Entrants are ordered by seed using the most recent official month-start BF ranking match unless you type an override into the Override Seed column. Ranked fencers are seeded first by rank, then any remaining NIF 0 entrants are ordered alphabetically by surname.</div>
+        <div>Entrants are ordered by seed using the most recent official
+ month-start BF ranking match unless you type an override into the 
+Override Seed column. Ranked fencers are seeded first by rank, then any 
+remaining NIF 0 entrants are ordered alphabetically by surname.</div>
       </div>
       <div class="help-block">
         <h4>NIF snapshot</h4>
-        <div>If you enter a competition date, NIF is calculated from the most recent assignment-date ranking snapshot (1 Sep, 1 Dec, 1 Mar, 1 Jun). That means a fencer’s seed and NIF band may legitimately differ.</div>
+        <div>If you enter a competition date, NIF is calculated from the
+ most recent assignment-date ranking snapshot (1 Sep, 1 Dec, 1 Mar, 1 
+Jun). That means a fencer’s seed and NIF band may legitimately differ.</div>
       </div>
       <div class="help-block">
         <h4>Poule sizes</h4>
-        <div>The initial layout keeps poules as equal as possible. The layout buttons let you try other valid poule counts when organisers might prefer fewer larger poules or more smaller ones.</div>
+        <div>The initial layout keeps poules as equal as possible. The 
+layout buttons let you try other valid poule counts when organisers 
+might prefer fewer larger poules or more smaller ones.</div>
       </div>
       <div class="help-block">
         <h4>Snake seeding</h4>
@@ -1248,19 +1281,29 @@
       </div>
       <div class="help-block">
         <h4>Club separation</h4>
-        <div>Within each snake row, the app chooses the best assignment that reduces same-club clashes while keeping the row’s seeds in that same band of strength. This improves realism without large cross-row reshuffles.</div>
+        <div>Within each snake row, the app chooses the best assignment 
+that reduces same-club clashes while keeping the row’s seeds in that 
+same band of strength. This improves realism without large cross-row 
+reshuffles.</div>
       </div>
       <div class="help-block">
         <h4>Review matches</h4>
-        <div>If an entrant still has a possible-match review pending, the prediction is still generated, but the result can improve once that review choice is resolved.</div>
+        <div>If an entrant still has a possible-match review pending, 
+the prediction is still generated, but the result can improve once that 
+review choice is resolved.</div>
       </div>
       <div class="help-block">
         <h4>Manual seed overrides</h4>
-        <div>The Override Seed column lets you set custom seeds for poule prediction and DE seeding. If you leave it blank, the official month-start BF seed is used. NIF calculation still uses the BF ranking match or the selected NIF snapshot.</div>
+        <div>The Override Seed column lets you set custom seeds for 
+poule prediction and DE seeding. If you leave it blank, the official 
+month-start BF seed is used. NIF calculation still uses the BF ranking 
+match or the selected NIF snapshot.</div>
       </div>
       <div class="help-block">
         <h4>Important note</h4>
-        <div>This is a planning prediction, not an official draw. It is designed to be useful for organisers, but the final poule composition should still be confirmed in official competition software.</div>
+        <div>This is a planning prediction, not an official draw. It is 
+designed to be useful for organisers, but the final poule composition 
+should still be confirmed in official competition software.</div>
       </div>
     </div>
   </div>
@@ -3967,5 +4010,6 @@ function highlightPoulesButton() {
 
 </script>
 
-</body>
-</html>
+
+
+</body></html>
