@@ -2488,38 +2488,17 @@ function countClubConflicts(pool, club) {
 }
 
 
-function permutations(arr) {
-  if (arr.length <= 1) return [arr.slice()];
-  const out = [];
-  for (let i = 0; i < arr.length; i++) {
-    const head = arr[i];
-    const rest = arr.slice(0, i).concat(arr.slice(i + 1));
-    const perms = permutations(rest);
-    perms.forEach(p => out.push([head].concat(p)));
-  }
-  return out;
-}
+  // Pure snake draw — each fencer in a row goes to that row's pool position.
+  // No club-separation moves: this is a prediction of the natural snake draw,
+  // leaving any club-clash handling for organisers to decide on the day.
+  const rows = buildSnakeRows(poolSizes);
+  let seedIdx = 0;
 
-function chooseBestRowAssignment(rowFencers, rowPools, pools) {
-  const assignments = permutations(rowPools);
-  let best = null;
-
-  assignments.forEach(assign => {
-    let score = 0;
-    for (let i = 0; i < rowFencers.length; i++) {
-      const fencer = rowFencers[i];
-      const poolIndex = assign[i];
-      const clubConflicts = countClubConflicts(pools[poolIndex].fencers, fencer.club);
-      const distance = Math.abs(i - rowPools.indexOf(poolIndex));
-      score += clubConflicts * 100 + distance;
+  rows.forEach(rowPools => {
+    for (let i = 0; i < rowPools.length && seedIdx < seeded.length; i++) {
+      pools[rowPools[i]].fencers.push(seeded[seedIdx++]);
     }
-    if (!best || score < best.score) best = { score, assign };
-  });
-
-  return best ? best.assign : rowPools;
-}
-
-function rerunPoulesWithCount(poolsCount) {
+  });function rerunPoulesWithCount(poolsCount) {
   appState.pouleOverrideCount = poolsCount == null ? null : poolsCount;
   predictPoules();
 }
@@ -2581,20 +2560,16 @@ function predictPoules() {
     fencers: [],
   }));
 
+  // Pure snake draw — each fencer in a row goes to that row's pool position.
+  // No club-separation moves: this is a prediction of the natural snake draw,
+  // leaving any club-clash handling for organisers to decide on the day.
   const rows = buildSnakeRows(poolSizes);
   let seedIdx = 0;
 
   rows.forEach(rowPools => {
-    const rowFencers = [];
     for (let i = 0; i < rowPools.length && seedIdx < seeded.length; i++) {
-      rowFencers.push(seeded[seedIdx++]);
+      pools[rowPools[i]].fencers.push(seeded[seedIdx++]);
     }
-    if (!rowFencers.length) return;
-
-    const chosenPools = chooseBestRowAssignment(rowFencers, rowPools, pools);
-    rowFencers.forEach((fencer, idx) => {
-      pools[chosenPools[idx]].fencers.push(fencer);
-    });
   });
 
   appState.poules = pools;
